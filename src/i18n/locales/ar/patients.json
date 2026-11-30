@@ -1,0 +1,41 @@
+{
+  "title": "سجل المرضى والملفات الطبية",
+  "subtitle": "سجلات وبيانات المرضى والتاريخ المرضي للزيارات والفحوصات",
+  "stats": {
+    "registered": "المرضى المسجلين",
+    "registered_desc": "مسجلون في دليل الفرع الحالي",
+    "completed_consultations": "الكشوفات المكتملة",
+    "completed_desc": "فحوصات واستشارات طبية منتهية",
+    "active_query": "نطاق البحث الحالي",
+    "all_patients": "جميع المرضى"
+  },
+  "search": {
+    "placeholder": "ابحث باسم المريض، رقم الهاتف، أو رقم الملف (MRN)..."
+  },
+  "table": {
+    "name": "اسم المريض",
+    "mrn": "رقم الملف (MRN)",
+    "phone": "رقم الهاتف",
+    "age_gender": "السن / النوع",
+    "last_visit": "آخر زيارة",
+    "completed_visits": "الزيارات",
+    "actions": "إجراءات",
+    "view_profile": "الملف الطبي",
+    "medical_history": "التاريخ",
+    "no_patients": "لم يتم العثور على مرضى مطابقين لبيانات البحث.",
+    "never_visited": "لا توجد زيارات سابقة"
+  },
+  "detail_modal": {
+    "title": "الملف الطبي والسجل الصحي للمريض",
+    "tab_encounters": "الكشوفات والزيارات ({{count}})",
+    "tab_vitals": "سجل القياسات الحيوية",
+    "tab_prescriptions": "الروشتات الطبية",
+    "encounter_date": "تاريخ الكشف",
+    "doctor": "الطبيب المعالج",
+    "chief_complaint": "الشكوى الرئيسية",
+    "diagnoses": "التشخيصات",
+    "prescribed_meds": "الأدوية الموصوفة",
+    "no_encounters": "لا توجد كشوفات سابقة مسجلة لهذا المريض.",
+    "close": "إغلاق الملف"
+  }
+}

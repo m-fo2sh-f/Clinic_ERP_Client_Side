@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Save, Loader2, CheckCircle2, AlertCircle, RotateCcw } from 'lucide-react';
 import { useBranchContext } from '../../../context/BranchContext';
 import Button from '../../../components/ui/Button';
@@ -21,6 +22,7 @@ const normalizeVitalsDraft = (cfg) => ({
 });
 
 export default function VitalsSettingsPage() {
+  const { t } = useTranslation(['settings', 'common']);
   const { activeBranch } = useBranchContext();
   const outletCtx = useOutletContext() || {};
   const selectedDoctorId = outletCtx.selectedDoctorId || null;
@@ -103,7 +105,7 @@ export default function VitalsSettingsPage() {
     return (
       <div className="py-24 flex items-center justify-center gap-3 text-slate-500 text-xs">
         <Loader2 className="h-6 w-6 animate-spin text-clinic-600" />
-        <span>جاري تحميل إعدادات العلامات الحيوية...</span>
+        <span>{t('settings:vitals.loading')}</span>
       </div>
     );
   }
@@ -112,15 +114,15 @@ export default function VitalsSettingsPage() {
   const customVitals = Array.isArray(draft?.custom_vitals) ? draft.custom_vitals : [];
 
   return (
-    <div className="space-y-6 animate-in fade-in" dir="rtl">
+    <div className="space-y-6 animate-in fade-in">
       {/* Top Action Bar */}
       <div className="bg-white px-6 py-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-sm font-bold text-slate-900 m-0">
-            تخصيص العلامات الحيوية والتخصصات (Dynamic Vitals Configuration)
+            {t('settings:vitals.page_title')}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5 m-0">
-            حدد القياسات الحيوية المرئية في شاشة كشف الطبيب وعند إدراجها بالروشتة الطبية.
+            {t('settings:vitals.page_subtitle')}
           </p>
         </div>
 
@@ -132,7 +134,7 @@ export default function VitalsSettingsPage() {
             className="flex-1 sm:flex-none px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>استعادة الافتراضي</span>
+            <span>{t('settings:vitals.restore_default')}</span>
           </button>
           <Button
             type="button"
@@ -141,7 +143,7 @@ export default function VitalsSettingsPage() {
             className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 text-xs font-bold shadow-xs"
           >
             {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            <span>حفظ التغييرات</span>
+            <span>{isSaving ? t('settings:vitals.saving') : t('settings:vitals.save_changes')}</span>
           </Button>
         </div>
       </div>
@@ -149,10 +151,11 @@ export default function VitalsSettingsPage() {
       {/* Status Alert */}
       {statusMessage && (
         <div
-          className={`p-4 rounded-2xl border text-xs flex items-center gap-2.5 animate-in slide-in-from-top-2 ${statusMessage.type === 'success'
+          className={`p-4 rounded-2xl border text-xs flex items-center gap-2.5 animate-in slide-in-from-top-2 ${
+            statusMessage.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : 'bg-red-50 border-red-200 text-red-800'
-            }`}
+          }`}
         >
           {statusMessage.type === 'success' ? (
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />

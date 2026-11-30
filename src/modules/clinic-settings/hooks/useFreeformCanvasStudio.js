@@ -1,5 +1,81 @@
 import { useState, useCallback, useRef } from 'react';
 import { DEFAULT_FREEFORM_LAYOUT } from '../constants/prescriptionConstants';
+import { getMergedSplitRefractionItems } from '../../clinical/utils/prescriptionRendererHelpers';
+
+function findNodeInPage(pageLayout, paperSize, nodeId) {
+  if (!pageLayout || !nodeId) return null;
+
+  if (pageLayout.vitals_items && nodeId in pageLayout.vitals_items) {
+    return pageLayout.vitals_items[nodeId];
+  }
+
+  if (String(nodeId).startsWith('refr_')) {
+    const splitItems = getMergedSplitRefractionItems(pageLayout, paperSize, DEFAULT_FREEFORM_LAYOUT);
+    if (nodeId in splitItems) {
+      return splitItems[nodeId];
+    }
+  }
+
+  return pageLayout[nodeId] || null;
+}
+
+function normalizeVitalsBlockPatch(currentNode, patch) {
+  if (!patch || !('vitals_direction' in patch)) return patch;
+  const nextPatch = { ...patch };
+  const currentHeight = Number(currentNode?.height_pct ?? 6.5);
+  const currentY = Number(currentNode?.y_pct ?? 9.5);
+
+  if (patch.vitals_direction === 'vertical' && currentHeight < 16) {
+    const expandedHeight = 20;
+    nextPatch.height_pct = expandedHeight;
+    if (currentY + expandedHeight > 98) {
+      nextPatch.y_pct = Math.max(2, Number((98 - expandedHeight).toFixed(2)));
+    }
+  } else if (patch.vitals_direction === 'horizontal' && currentHeight === 20) {
+    nextPatch.height_pct = 6.5;
+  }
+
+  return nextPatch;
+}
+
+function patchNodeInPage(pageLayout, paperSize, nodeId, patch) {
+  const basePage = pageLayout || DEFAULT_FREEFORM_LAYOUT[paperSize] || DEFAULT_FREEFORM_LAYOUT.A4;
+
+  if (basePage.vitals_items && nodeId in basePage.vitals_items) {
+    return {
+      ...basePage,
+      vitals_items: {
+        ...basePage.vitals_items,
+        [nodeId]: { ...basePage.vitals_items[nodeId], ...patch },
+      },
+    };
+  }
+
+  if (String(nodeId).startsWith('refr_')) {
+    const mergedSplitItems = getMergedSplitRefractionItems(basePage, paperSize, DEFAULT_FREEFORM_LAYOUT);
+    if (nodeId in mergedSplitItems) {
+      const currentRefrBlock = basePage.refraction_block || DEFAULT_FREEFORM_LAYOUT[paperSize].refraction_block;
+      return {
+        ...basePage,
+        refraction_block: {
+          ...currentRefrBlock,
+          split_items: {
+            ...mergedSplitItems,
+            [nodeId]: { ...mergedSplitItems[nodeId], ...patch },
+          },
+        },
+      };
+    }
+  }
+
+  const currentNode = basePage[nodeId] || DEFAULT_FREEFORM_LAYOUT[paperSize]?.[nodeId] || {};
+  const finalPatch = nodeId === 'vitals_block' ? normalizeVitalsBlockPatch(currentNode, patch) : patch;
+
+  return {
+    ...basePage,
+    [nodeId]: { ...currentNode, ...finalPatch },
+  };
+}
 
 export function useFreeformCanvasStudio(
   controlledLayout,
@@ -42,40 +118,100 @@ export function useFreeformCanvasStudio(
   const updateNode = useCallback((nodeId, patch) => {
     updateLayout((prev) => {
       const currentPage = prev?.[paperSize] || DEFAULT_FREEFORM_LAYOUT[paperSize];
-      if (currentPage?.vitals_items && nodeId in currentPage.vitals_items) {
-        return {
-          ...prev,
-          [paperSize]: {
-            ...currentPage,
-            vitals_items: {
-              ...currentPage.vitals_items,
-              [nodeId]: { ...currentPage.vitals_items[nodeId], ...patch },
-            },
-          },
-        };
-      }
       return {
         ...prev,
-        [paperSize]: {
-          ...currentPage,
-          [nodeId]: { ...(currentPage?.[nodeId] || {}), ...patch },
-        },
+        [paperSize]: patchNodeInPage(currentPage, paperSize, nodeId, patch),
       };
     });
   }, [paperSize, updateLayout]);
 
   const updatePageSetting = useCallback((key, value) => {
-    updateLayout((prev) => ({
-      ...prev,
-      [paperSize]: {
-        ...(prev?.[paperSize] || DEFAULT_FREEFORM_LAYOUT[paperSize]),
-        [key]: value,
-      },
-    }));
+    updateLayout((prev) => {
+      const currentPage = prev?.[paperSize] || DEFAULT_FREEFORM_LAYOUT[paperSize];
+
+      if (key === 'refraction_mode') {
+        const currentRefrBlock = currentPage?.refraction_block || DEFAULT_FREEFORM_LAYOUT[paperSize].refraction_block;
+        const mergedSplitItems = getMergedSplitRefractionItems(currentPage, paperSize, DEFAULT_FREEFORM_LAYOUT);
+        return {
+          ...prev,
+          [paperSize]: {
+            ...currentPage,
+            refraction_mode: value,
+            refraction_block: {
+              ...currentRefrBlock,
+              mode: value,
+              split_items: mergedSplitItems,
+            },
+          },
+        };
+      }
+
+      return {
+        ...prev,
+        [paperSize]: {
+          ...currentPage,
+          [key]: value,
+        },
+      };
+    });
+
+    if (key === 'refraction_mode') {
+      if (value === 'split' && selectedNodeId === 'refraction_block') {
+        setSelectedNodeId(null);
+      } else if (value === 'table' && String(selectedNodeId || '').startsWith('refr_')) {
+        setSelectedNodeId('refraction_block');
+      }
+    }
+  }, [paperSize, selectedNodeId, updateLayout]);
+
+  const setRefractionMode = useCallback((mode) => {
+    updatePageSetting('refraction_mode', mode);
+  }, [updatePageSetting]);
+
+  const setVitalsDirection = useCallback((direction) => {
+    updateNode('vitals_block', { vitals_direction: direction });
+  }, [updateNode]);
+
+  const setAllNodesBackground = useCallback((showBackground) => {
+    const flag = Boolean(showBackground);
+    updateLayout((prev) => {
+      const currentPage = prev?.[paperSize] || DEFAULT_FREEFORM_LAYOUT[paperSize];
+      const nextPage = { ...currentPage };
+
+      for (const [key, val] of Object.entries(nextPage)) {
+        if (key.endsWith('_mode') || !val || typeof val !== 'object') continue;
+        if (key === 'vitals_items') {
+          const nextVitals = {};
+          for (const [vKey, vNode] of Object.entries(val)) {
+            nextVitals[vKey] = { ...vNode, show_background: flag };
+          }
+          nextPage.vitals_items = nextVitals;
+        } else if (key === 'refraction_block') {
+          const mergedSplits = getMergedSplitRefractionItems(currentPage, paperSize, DEFAULT_FREEFORM_LAYOUT);
+          const nextSplits = {};
+          for (const [rKey, rNode] of Object.entries(mergedSplits)) {
+            nextSplits[rKey] = { ...rNode, show_background: flag };
+          }
+          nextPage.refraction_block = {
+            ...val,
+            show_background: flag,
+            split_items: nextSplits,
+          };
+        } else {
+          nextPage[key] = { ...val, show_background: flag };
+        }
+      }
+
+      return {
+        ...prev,
+        [paperSize]: nextPage,
+      };
+    });
   }, [paperSize, updateLayout]);
 
   const resetToDefault = useCallback(() => {
     updateLayout(DEFAULT_FREEFORM_LAYOUT);
+    setSelectedNodeId(null);
   }, [updateLayout]);
 
   const isSnapEnabled = snapGrid !== 'off';
@@ -94,9 +230,7 @@ export function useFreeformCanvasStudio(
 
     const rect = canvasRef.current.getBoundingClientRect();
     const currentPage = layout?.[paperSize] || DEFAULT_FREEFORM_LAYOUT[paperSize];
-    const node = (currentPage?.vitals_items && nodeId in currentPage.vitals_items)
-      ? currentPage.vitals_items[nodeId]
-      : currentPage?.[nodeId];
+    const node = findNodeInPage(currentPage, paperSize, nodeId);
 
     if (!node) return;
 
@@ -188,6 +322,9 @@ export function useFreeformCanvasStudio(
     setShowGuideImage,
     updateNode,
     updatePageSetting,
+    setRefractionMode,
+    setVitalsDirection,
+    setAllNodesBackground,
     resetToDefault,
     handlePointerDown,
   };

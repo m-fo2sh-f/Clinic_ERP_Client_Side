@@ -1,6 +1,8 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Palette, Check } from 'lucide-react';
-import { BUILTIN_TEMPLATES, COLOR_PRESETS } from '../../constants/prescriptionConstants';
+import { BUILTIN_TEMPLATES } from '../../constants/templateOptions';
+import { COLOR_PRESETS } from '../../constants/prescriptionConstants';
 
 export default function BuiltinSpecialtyPicker({
   selectedTemplateId = 'egyptian_clinic',
@@ -9,13 +11,15 @@ export default function BuiltinSpecialtyPicker({
   onSelectColor,
   disabled = false,
 }) {
+  const { t } = useTranslation('settings');
+
   return (
-    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5 animate-in fade-in text-left" dir="ltr">
+    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5 animate-in fade-in text-start">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 m-0">Specialty Clinical Templates</h3>
+          <h3 className="text-sm font-bold text-slate-900 m-0">{t('prescription.specialty_templates.title')}</h3>
           <p className="text-xs text-slate-500 mt-0.5 m-0">
-            Pre-engineered medical layouts tailored to specific clinical specialties and consultation workflows.
+            {t('prescription.specialty_templates.subtitle')}
           </p>
         </div>
       </div>
@@ -32,23 +36,23 @@ export default function BuiltinSpecialtyPicker({
               type="button"
               disabled={disabled}
               onClick={() => onSelectTemplate(tmpl.id)}
-              className={`text-left p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between text-xs space-y-3 disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`text-start p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between text-xs space-y-3 disabled:opacity-60 disabled:cursor-not-allowed ${
                 isSelected
                   ? `${tmpl.accent} ring-2 ring-blue-600 shadow-xs font-semibold`
                   : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 text-slate-700'
               }`}
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className={`p-2 rounded-lg ${isSelected ? 'bg-white text-blue-700 shadow-2xs' : 'bg-slate-100 text-slate-600'}`}>
                     <Icon className="h-4 w-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 border border-slate-200/60">
-                    {tmpl.badge}
+                    {t(tmpl.badgeKey)}
                   </span>
                 </div>
-                <h4 className="font-bold text-slate-900 text-xs m-0">{tmpl.title}</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed font-normal m-0">{tmpl.desc}</p>
+                <h4 className="font-bold text-slate-900 text-xs m-0">{t(tmpl.titleKey)}</h4>
+                <p className="text-[11px] text-slate-500 leading-relaxed font-normal m-0">{t(tmpl.descKey)}</p>
               </div>
             </button>
           );
@@ -59,7 +63,7 @@ export default function BuiltinSpecialtyPicker({
       <div className="border-t border-slate-100 pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
           <Palette className="h-4 w-4 text-blue-600" />
-          <span>Primary Header Color Theme:</span>
+          <span>{t('prescription.specialty_templates.color_theme')}</span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

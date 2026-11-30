@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Eye, Upload, Trash2, Magnet } from 'lucide-react';
 
 export default function StudioToolbar({
@@ -18,6 +19,7 @@ export default function StudioToolbar({
   isDeleting = false,
   disabled = false,
 }) {
+  const { t } = useTranslation('settings');
   const currentSnap = snapGrid || (isSnapEnabled ? '5mm' : 'off');
 
   const cycleSnap = () => {
@@ -31,7 +33,7 @@ export default function StudioToolbar({
   };
 
   return (
-    <div className="bg-white px-5 py-3.5 rounded-3xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-left" dir="ltr">
+    <div className="bg-white px-5 py-3.5 rounded-3xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-start">
       {/* Paper Size Switcher (A4 default) */}
       <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
         <button
@@ -44,7 +46,7 @@ export default function StudioToolbar({
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >
-          A4 (210×297 mm)
+          {t('prescription.studio.a4_btn')}
         </button>
         <button
           type="button"
@@ -56,7 +58,7 @@ export default function StudioToolbar({
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >
-          A5 (148×210 mm)
+          {t('prescription.studio.a5_btn')}
         </button>
       </div>
 
@@ -71,10 +73,14 @@ export default function StudioToolbar({
               ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-2xs'
               : 'bg-slate-50 text-slate-600 border-slate-200'
           }`}
-          title="Click to cycle snap: Off -> 5mm -> 10mm"
+          title={t('prescription.studio.snap_tooltip')}
         >
           <Magnet className="h-3.5 w-3.5" />
-          <span>Snap: {currentSnap !== 'off' ? currentSnap : 'Off'}</span>
+          <span>
+            {t('prescription.studio.snap_label', {
+              value: currentSnap !== 'off' ? currentSnap : t('prescription.studio.snap_off'),
+            })}
+          </span>
         </button>
 
         {/* Guide Image Upload / Delete */}
@@ -87,13 +93,13 @@ export default function StudioToolbar({
                 showGuideImage ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-50 text-slate-500 border-slate-200'
               }`}
             >
-              {showGuideImage ? 'Hide Guide' : 'Show Guide'}
+              {showGuideImage ? t('prescription.studio.hide_guide') : t('prescription.studio.show_guide')}
             </button>
             <button
               type="button"
               disabled={isDeleting || disabled}
               onClick={onDeleteGuideImage}
-              title="Delete letterhead guide image"
+              title={t('prescription.studio.delete_guide_title')}
               className="p-1.5 rounded-xl text-red-600 hover:bg-red-50 border border-slate-200 transition-colors cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
@@ -107,7 +113,7 @@ export default function StudioToolbar({
             className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5 text-slate-500" />
-            <span>{isUploading ? 'Uploading...' : 'Upload Guide'}</span>
+            <span>{isUploading ? t('prescription.studio.uploading') : t('prescription.studio.upload_guide')}</span>
           </button>
         )}
 
@@ -118,7 +124,7 @@ export default function StudioToolbar({
           className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
         >
           <Eye className="h-3.5 w-3.5 text-blue-300" />
-          <span>Simulate Print</span>
+          <span>{t('prescription.studio.simulate_print')}</span>
         </button>
       </div>
     </div>

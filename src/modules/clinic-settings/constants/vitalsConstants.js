@@ -1,15 +1,16 @@
 /**
  * Standard vital signs definitions, units, and ranges.
+ * Vital names intentionally remain in English across all locales per medical convention.
  */
 export const STANDARD_VITALS_CONFIG = [
-  { key: 'blood_pressure', label: 'ضغط الدم', labelEn: 'Blood Pressure', unit: 'mmHg', placeholder: '120/80', defaultActive: true },
-  { key: 'heart_rate', label: 'النبض', labelEn: 'Heart Rate', unit: 'bpm', placeholder: '72', defaultActive: true },
-  { key: 'temperature', label: 'درجة الحرارة', labelEn: 'Temperature', unit: '°C', placeholder: '37.0', defaultActive: true },
-  { key: 'respiratory_rate', label: 'معدل التنفس', labelEn: 'Respiratory Rate', unit: 'bpm', placeholder: '16', defaultActive: false },
-  { key: 'oxygen_saturation', label: 'نسبة الأكسجين', labelEn: 'SpO2', unit: '%', placeholder: '98', defaultActive: true },
-  { key: 'weight', label: 'الوزن', labelEn: 'Weight', unit: 'kg', placeholder: '70', defaultActive: true },
-  { key: 'height', label: 'الطول', labelEn: 'Height', unit: 'cm', placeholder: '175', defaultActive: true },
-  { key: 'blood_glucose', label: 'سكر الدم', labelEn: 'Random Blood Sugar', unit: 'mg/dL', placeholder: '110', defaultActive: true },
+  { key: 'blood_pressure', label: 'Blood Pressure', labelEn: 'Blood Pressure', unit: 'mmHg', placeholder: '120/80', defaultActive: true },
+  { key: 'heart_rate', label: 'Heart Rate', labelEn: 'Heart Rate', unit: 'bpm', placeholder: '72', defaultActive: true },
+  { key: 'temperature', label: 'Temperature', labelEn: 'Temperature', unit: '°C', placeholder: '37.0', defaultActive: true },
+  { key: 'respiratory_rate', label: 'Respiratory Rate', labelEn: 'Respiratory Rate', unit: 'bpm', placeholder: '16', defaultActive: false },
+  { key: 'oxygen_saturation', label: 'SpO2', labelEn: 'SpO2', unit: '%', placeholder: '98', defaultActive: true },
+  { key: 'weight', label: 'Weight', labelEn: 'Weight', unit: 'kg', placeholder: '70', defaultActive: true },
+  { key: 'height', label: 'Height', labelEn: 'Height', unit: 'cm', placeholder: '175', defaultActive: true },
+  { key: 'blood_glucose', label: 'Random Blood Sugar', labelEn: 'Random Blood Sugar', unit: 'mg/dL', placeholder: '110', defaultActive: true },
 ];
 
 /**
@@ -18,34 +19,34 @@ export const STANDARD_VITALS_CONFIG = [
 export const SPECIALTY_VITALS_PRESETS = [
   {
     id: 'internal_medicine',
-    name: 'باطنة عامة وقلب',
-    description: 'ضغط الدم، النبض، الحرارة، سكر الدم، الأكسجين، الوزن والطول',
+    nameKey: 'settings:vitals.presets.internal_medicine.name',
+    descKey: 'settings:vitals.presets.internal_medicine.desc',
     activeKeys: ['blood_pressure', 'heart_rate', 'temperature', 'blood_glucose', 'oxygen_saturation', 'weight', 'height'],
     enableRefraction: false,
     customVitals: [],
   },
   {
     id: 'pediatrics',
-    name: 'طب الأطفال وحديثي الولادة',
-    description: 'الوزن، الطول، الحرارة، محيط الرأس، ونسبة الأكسجين',
+    nameKey: 'settings:vitals.presets.pediatrics.name',
+    descKey: 'settings:vitals.presets.pediatrics.desc',
     activeKeys: ['weight', 'height', 'temperature', 'oxygen_saturation'],
     enableRefraction: false,
     customVitals: [
-      { key: 'head_circumference', label: 'محيط الرأس', unit: 'cm', placeholder: '35' },
+      { key: 'head_circumference', label: 'Head Circumference', unit: 'cm', placeholder: '35' },
     ],
   },
   {
     id: 'ophthalmology',
-    name: 'طب وجراحة العيون',
-    description: 'بطاقة وجدول قياس النظر وانكسار العين (OD/OS) وضغط الدم',
+    nameKey: 'settings:vitals.presets.ophthalmology.name',
+    descKey: 'settings:vitals.presets.ophthalmology.desc',
     activeKeys: ['blood_pressure'],
     enableRefraction: true,
     customVitals: [],
   },
   {
     id: 'dermatology',
-    name: 'جلدية وتجميل',
-    description: 'الوزن، ضغط الدم، والنبض',
+    nameKey: 'settings:vitals.presets.dermatology.name',
+    descKey: 'settings:vitals.presets.dermatology.desc',
     activeKeys: ['weight', 'blood_pressure', 'heart_rate'],
     enableRefraction: false,
     customVitals: [],

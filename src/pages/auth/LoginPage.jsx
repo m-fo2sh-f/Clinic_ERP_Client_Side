@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Activity, Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
 import { loginApi } from '../../services/authService';
 import { setAuthToken } from '../../services/api';
 import { useBranchContext } from '../../context/BranchContext';
 import BranchSelectionModal from '../../components/modals/BranchSelectionModal';
 import Button from '../../components/ui/Button';
-
+import LanguageSwitcher from '../../components/ui/LanguageSwitcher';
 import { getRoleDefaultRoute } from '../../utils/roleUtils';
 
 export default function LoginPage() {
+  const { t } = useTranslation(['auth', 'common']);
   const [email, setEmail] = useState('dr.ahmed@clinica.test');
   const [password, setPassword] = useState('12345678');
   const [isLoading, setIsLoading] = useState(false);
@@ -37,7 +39,6 @@ export default function LoginPage() {
     setError('');
     setIsLoading(true);
 
-
     try {
       const data = await loginApi(email, password);
       if (data?.token) {
@@ -45,7 +46,6 @@ export default function LoginPage() {
       }
       const userData = data?.user || null;
       setLoggedInUser(userData);
-      
 
       const result = processLoginData(data);
 
@@ -57,7 +57,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       console.error('Login error:', err);
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      setError(err.response?.data?.message || t('auth:login_failed'));
     } finally {
       setIsLoading(false);
     }
@@ -70,15 +70,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4 relative">
+      {/* Top Language Switcher bar */}
+      <div className="absolute top-4 end-4 z-10">
+        <LanguageSwitcher className="bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 hover:text-white" />
+      </div>
+
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
         {/* Header Branding */}
         <div className="bg-slate-950 p-8 text-center border-b border-slate-800">
           <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-clinic-600/10 text-clinic-400 border border-clinic-500/20 mb-3">
             <Activity className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Healios SaaS</h1>
-          <p className="text-xs text-slate-400 mt-1 font-medium">Multi-Tenant Clinic ERP Portal</p>
+          <h1 className="text-2xl font-bold text-white tracking-tight">{t('common:brand.name')}</h1>
+          <p className="text-xs text-slate-400 mt-1 font-medium">{t('auth:subtitle')}</p>
         </div>
 
         {/* Login Form */}
@@ -91,31 +96,35 @@ export default function LoginPage() {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Email Address</label>
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              {t('auth:email_label')}
+            </label>
             <div className="relative">
-              <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Mail className="absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@clinic.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-clinic-500 focus:bg-white transition-all"
+                placeholder={t('auth:email_placeholder')}
+                className="w-full ps-10 pe-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-clinic-500 focus:bg-white transition-all text-start"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
+            <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              {t('auth:password_label')}
+            </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Lock className="absolute start-3.5 top-3 h-4 w-4 text-slate-400" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-clinic-500 focus:bg-white transition-all"
+                placeholder={t('auth:password_placeholder')}
+                className="w-full ps-10 pe-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-clinic-500 focus:bg-white transition-all text-start"
               />
             </div>
           </div>
@@ -124,17 +133,17 @@ export default function LoginPage() {
             type="submit"
             variant="primary"
             isLoading={isLoading}
-            loadingText="Authenticating..."
+            loadingText={t('auth:authenticating')}
             leftIcon={<LogIn className="h-4 w-4" />}
             className="w-full justify-center py-3 font-bold text-sm shadow-lg shadow-clinic-600/20"
           >
-            <span>Sign In</span>
+            <span>{t('auth:sign_in_btn')}</span>
           </Button>
 
           {/* Quick Demo Credentials */}
           <div className="pt-3 border-t border-slate-100">
             <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">
-              حسابات تجريبية سريعة (Demo Accounts)
+              {t('auth:demo_title')}
             </p>
             <div className="grid grid-cols-2 gap-1.5 text-xs">
               <button
@@ -143,9 +152,9 @@ export default function LoginPage() {
                   setEmail('dr.ahmed@clinica.test');
                   setPassword('12345678');
                 }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-right cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
               >
-                🩺 د. أحمد (طبيب العيادة)
+                {t('auth:demo_doctor')}
               </button>
               <button
                 type="button"
@@ -153,9 +162,9 @@ export default function LoginPage() {
                   setEmail('reception.branch1@clinica.test');
                   setPassword('12345678');
                 }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-right cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
               >
-                📋 استقبال المعادي
+                {t('auth:demo_receptionist')}
               </button>
               <button
                 type="button"
@@ -163,9 +172,9 @@ export default function LoginPage() {
                   setEmail('reception.branch2@clinica.test');
                   setPassword('12345678');
                 }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-right cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
               >
-                📋 استقبال مدينة نصر
+                📋 {t('auth:demo_receptionist')} (2)
               </button>
               <button
                 type="button"
@@ -173,9 +182,9 @@ export default function LoginPage() {
                   setEmail('admin@platform.test');
                   setPassword('12345678');
                 }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-200 text-slate-700 hover:text-purple-700 font-semibold transition-colors text-right cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-200 text-slate-700 hover:text-purple-700 font-semibold transition-colors text-start cursor-pointer"
               >
-                👑 مدير المنصة (Platform)
+                {t('auth:demo_owner')}
               </button>
             </div>
           </div>

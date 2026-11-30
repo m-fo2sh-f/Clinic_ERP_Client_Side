@@ -1,0 +1,104 @@
+{
+  "brand": {
+    "name": "Healios SaaS",
+    "subtitle": "Clinic OS",
+    "version": "v1.2.0-beta.1 (Multi-tenant)",
+    "portal": "بوابة إدارة المراكز الطبية والعيادات"
+  },
+  "nav": {
+    "dashboard": "لوحة الاستقبال",
+    "doctor_room": "عيادة الكشف الطبي",
+    "patients_directory": "سجل المرضى",
+    "settings": "الإعدادات",
+    "prescription_layout": "تصميم الروشتة",
+    "clinic_services": "دليل الخدمات",
+    "vitals": "القياسات الحيوية",
+    "toggle_menu": "القائمة",
+    "hide_menu": "إخفاء القائمة",
+    "collapse_sidebar": "إخفاء القائمة الجانبية",
+    "expand_sidebar": "إظهار القائمة الجانبية"
+  },
+  "page_titles": {
+    "dashboard_title": "لوحة الاستقبال",
+    "dashboard_subtitle": "إدارة الحجوزات والانتظار",
+    "doctor_title": "عيادة الكشف الطبي",
+    "doctor_subtitle": "الاستشارة والفحص السريري",
+    "patients_title": "سجل المرضى",
+    "patients_subtitle": "الملفات الطبية والزيارات",
+    "prescription_settings_title": "استوديو الروشتة",
+    "prescription_settings_subtitle": "تخصيص القوالب والطباعة",
+    "vitals_settings_title": "القياسات الحيوية",
+    "vitals_settings_subtitle": "إعدادات الفحص السريري",
+    "services_settings_title": "دليل الخدمات",
+    "services_settings_subtitle": "الخدمات والأسعار",
+    "settings_title": "إعدادات العيادة",
+    "settings_subtitle": "إعدادات وتفضيلات النظام"
+  },
+  "actions": {
+    "save": "حفظ",
+    "saved": "محفوظ",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "update": "تحديث",
+    "close": "إغلاق",
+    "search": "بحث",
+    "print": "طباعة",
+    "reload": "إعادة تحميل",
+    "refresh": "تحديث",
+    "retry": "إعادة المحاولة",
+    "back": "رجوع",
+    "next": "التالي",
+    "submit": "إرسال",
+    "calling": "نداء...",
+    "loading": "جارٍ التحميل...",
+    "saving": "جارٍ الحفظ...",
+    "processing": "جارٍ المعالجة..."
+  },
+  "status": {
+    "active": "نشط",
+    "pending": "معلق",
+    "completed": "مكتمل",
+    "cancelled": "ملغي",
+    "saved": "تم الحفظ",
+    "draft_saved": "تم حفظ المسودة محلياً",
+    "error": "خطأ",
+    "success": "ناجح",
+    "warning": "تنبيه",
+    "unknown": "غير معروف"
+  },
+  "profile": {
+    "my_settings": "إعدادات حسابي",
+    "logout": "تسجيل الخروج",
+    "clinic": "العيادة",
+    "user": "مستخدم",
+    "doctor": "طبيب",
+    "receptionist": "موظف استقبال",
+    "admin": "مدير النظام",
+    "owner": "مالك العيادة"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English",
+    "switch_to_ar": "التبديل إلى العربية",
+    "switch_to_en": "Switch to English"
+  },
+  "branch": {
+    "select": "اختيار الفرع",
+    "unknown": "فرع غير معروف",
+    "main": "الفرع الرئيسي"
+  },
+  "dialog": {
+    "confirm_title": "هل أنت متأكد؟",
+    "delete_warning": "لا يمكن التراجع عن هذا الإجراء.",
+    "unsaved_changes": "توجد تعديلات غير محفوظة. هل تريد المغادرة حقاً؟"
+  },
+  "errors": {
+    "general": "حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى.",
+    "network": "خطأ في الاتصال بالشبكة.",
+    "not_found": "العنصر المطلوب غير موجود.",
+    "unauthorized": "ليس لديك صلاحية لتنفيذ هذا الإجراء."
+  }
+}

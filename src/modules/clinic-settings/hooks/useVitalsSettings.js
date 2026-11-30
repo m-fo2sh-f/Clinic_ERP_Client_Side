@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getVitalsConfig, updateVitalsConfig } from '../api/clinicSettingsApi';
 import { DEFAULT_VITALS_CONFIG } from '../constants/vitalsConstants';
@@ -10,6 +11,7 @@ export const vitalsConfigKeys = {
 };
 
 export function useVitalsSettings(branchId, doctorId = null) {
+  const { t } = useTranslation(['settings', 'common']);
   const queryClient = useQueryClient();
   const [statusMessage, setStatusMessage] = useState(null);
 
@@ -41,10 +43,10 @@ export function useVitalsSettings(branchId, doctorId = null) {
       queryClient.invalidateQueries({ queryKey: vitalsConfigKeys.all });
       queryClient.invalidateQueries({ queryKey: prescriptionTemplateKeys.all });
       queryClient.invalidateQueries({ queryKey: ['encounter'] });
-      showStatus('success', 'تم حفظ إعدادات وتخصيصات العلامات الحيوية بنجاح.');
+      showStatus('success', t('settings:vitals.save_success'));
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'فشل حفظ إعدادات العلامات الحيوية.';
+      const msg = err?.response?.data?.message || t('settings:vitals.save_error');
       showStatus('error', msg);
     },
   });

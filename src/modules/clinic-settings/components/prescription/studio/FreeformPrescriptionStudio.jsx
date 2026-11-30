@@ -10,6 +10,8 @@ export default function FreeformPrescriptionStudio({
   onChangeLayout,
   paperSize = 'A4',
   onPaperSizeChange,
+  templateSettings = {},
+  onChangeField = null,
   guideImageUrl = null,
   onUploadGuideImage,
   onDeleteGuideImage,
@@ -37,9 +39,29 @@ export default function FreeformPrescriptionStudio({
     setShowGuideImage,
     updateNode,
     updatePageSetting,
+    setRefractionMode,
+    setVitalsDirection,
+    setAllNodesBackground,
     resetToDefault,
     handlePointerDown,
   } = useFreeformCanvasStudio(layout, paperSize, onChangeLayout, onPaperSizeChange);
+
+  const handleUpdateNode = (nodeId, patch) => {
+    updateNode(nodeId, patch);
+    if (nodeId === 'vitals_block' && patch && 'vitals_direction' in patch) {
+      onChangeField?.('vitals_direction', patch.vitals_direction);
+    }
+  };
+
+  const handleSetVitalsDirection = (direction) => {
+    setVitalsDirection(direction);
+    onChangeField?.('vitals_direction', direction);
+  };
+
+  const handleSetAllNodesBackground = (showBg) => {
+    setAllNodesBackground(showBg);
+    onChangeField?.('show_element_backgrounds', Boolean(showBg));
+  };
 
   const handleGuideFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -50,7 +72,7 @@ export default function FreeformPrescriptionStudio({
   };
 
   return (
-    <div className="space-y-4" dir="ltr">
+    <div className="space-y-4">
       {/* 1. Studio Toolbar */}
       <StudioToolbar
         paperSize={activePaperSize}
@@ -86,6 +108,7 @@ export default function FreeformPrescriptionStudio({
             canvasRef={canvasRef}
             pageLayout={activePageLayout}
             paperSize={activePaperSize}
+            templateSettings={templateSettings}
             selectedNodeId={selectedNodeId}
             onSelectNode={setSelectedNodeId}
             onPointerDown={handlePointerDown}
@@ -101,10 +124,15 @@ export default function FreeformPrescriptionStudio({
         {/* Inspector Sidebar */}
         <StudioInspectorSidebar
           pageLayout={activePageLayout}
+          paperSize={activePaperSize}
+          templateSettings={templateSettings}
           selectedNodeId={selectedNodeId}
           onSelectNode={setSelectedNodeId}
-          onUpdateNode={updateNode}
+          onUpdateNode={handleUpdateNode}
           onUpdatePageSetting={updatePageSetting}
+          onSetRefractionMode={setRefractionMode}
+          onSetVitalsDirection={handleSetVitalsDirection}
+          onSetAllNodesBackground={handleSetAllNodesBackground}
           snapGrid={snapGrid}
           onSnapGridChange={setSnapGrid}
           showGuideImage={showGuideImage}
@@ -121,6 +149,7 @@ export default function FreeformPrescriptionStudio({
         onClose={() => setIsPreviewOpen(false)}
         pageLayout={activePageLayout}
         paperSize={activePaperSize}
+        templateSettings={templateSettings}
         customImageUrl={customImageUrl}
         vitalsConfig={vitalsConfig}
       />

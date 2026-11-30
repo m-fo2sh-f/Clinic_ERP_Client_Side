@@ -67,4 +67,9 @@ export const SAMPLE_PRESCRIPTION_DATA = {
   ],
   advice: 'الالتزام بحمية غذائية قليلة الملح والدهون، الإكثار من شرب الماء والمشي 30 دقيقة يومياً، وتجنب المنبهات والمسكنات بدون استشارة.',
   followUpDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+  visionData: {
+    pd: '63 mm',
+    od: { sph: '-1.25', cyl: '-0.50', axis: '90', va: '6/6', iop: '15', add: '+1.25' },
+    os: { sph: '-1.00', cyl: '-0.25', axis: '85', va: '6/6', iop: '16', add: '+1.25' },
+  },
 };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Receipt, Loader2, CheckCircle2, AlertCircle, ShieldAlert } from 'lucide-react';
 import { useBranchContext } from '../../../context/BranchContext';
 import { getUserRoles } from '../../../utils/roleUtils';
@@ -7,6 +8,7 @@ import ServiceCatalogTable from '../components/services/ServiceCatalogTable';
 import ServiceFormModal from '../components/services/ServiceFormModal';
 
 export default function ClinicServicesPage() {
+  const { t } = useTranslation(['settings', 'common']);
   const { activeBranch, user } = useBranchContext();
   const branchId = activeBranch?.id;
 
@@ -36,7 +38,7 @@ export default function ClinicServicesPage() {
     return (
       <div className="py-24 flex items-center justify-center gap-3 text-slate-500 text-xs">
         <Loader2 className="h-6 w-6 animate-spin text-clinic-600" />
-        <span>جاري تحميل قائمة الخدمات الطبية والأسعار...</span>
+        <span>{t('settings:services.loading')}</span>
       </div>
     );
   }
@@ -48,10 +50,13 @@ export default function ClinicServicesPage() {
         <div>
           <h2 className="text-sm font-bold text-slate-900 m-0 flex items-center gap-2">
             <Receipt className="h-4 w-4 text-clinic-600" />
-            <span>قائمة الخدمات الطبية والتسعير (Clinic Services & Fees)</span>
+            <span>{t('settings:services.page_title')}</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5 m-0">
-            إجمالي الخدمات المسجلة بالفرع: <strong className="text-slate-800">{allServicesCount} خدمة</strong>
+            {t('settings:services.total_registered')}{' '}
+            <strong className="text-slate-800">
+              {t('settings:services.service_unit_count', { count: allServicesCount })}
+            </strong>
           </p>
         </div>
       </div>
@@ -61,7 +66,7 @@ export default function ClinicServicesPage() {
         <div className="p-3.5 bg-amber-50 border border-amber-200/80 text-amber-900 rounded-2xl text-xs flex items-center gap-2.5">
           <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
           <span>
-            <strong>وضع العرض فقط:</strong> تعديل أسعار وإضافة خدمات العيادة متاح حصرياً لمدير العيادة (Clinic Owner).
+            <strong>{t('settings:services.readonly_title')}</strong> {t('settings:services.readonly_desc')}
           </span>
         </div>
       )}

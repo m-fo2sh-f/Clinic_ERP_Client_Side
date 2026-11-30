@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CalendarDays, Clock, UserCheck, Trash2, Edit2 } from 'lucide-react';
 import { formatDateTime, formatTimeOnly } from '../../../utils/dateFormat';
 import Badge from '../../../components/ui/Badge';
@@ -8,6 +9,7 @@ import { useBranchContext } from '../../../context/BranchContext';
 import { useUpdateAppointmentMutation, useDeleteAppointmentMutation, useCheckInMutation } from '../../appointments/hooks/useAppointments';
 
 export default function BookingList({ bookings = [], branchName }) {
+  const { t } = useTranslation(['queue', 'common']);
   const updateAppointmentMutation = useUpdateAppointmentMutation();
   const deleteAppointmentMutation = useDeleteAppointmentMutation();
   const checkInMutation = useCheckInMutation();
@@ -23,7 +25,7 @@ export default function BookingList({ bookings = [], branchName }) {
     apptTime: ''
   });
 
-  // 🎯 Correctly read patient data and MRN upon clicking edit
+  // Correctly read patient data and MRN upon clicking edit
   const handleEditClick = (booking) => {
     setSelectedAppointmentId(booking.id);
 
@@ -63,7 +65,6 @@ export default function BookingList({ bookings = [], branchName }) {
         medical_number: data.patientMedicalNumber || undefined,
       };
     } else {
-      // UPDATE_CURRENT or default fallback
       payload.patient = {
         name: data.patientName,
         phone: data.patientPhone,
@@ -77,7 +78,6 @@ export default function BookingList({ bookings = [], branchName }) {
       onSuccess: () => {
         setIsModalOpen(false);
         setSelectedAppointmentId(null);
-        setSelectedPatientId(null);
       },
       onError: (error) => {
         console.error("Update error:", error?.response?.data || error);
@@ -90,7 +90,7 @@ export default function BookingList({ bookings = [], branchName }) {
   };
 
   const handleDelete = (id) => {
-    if (confirm("Are you sure you want to delete this appointment?")) {
+    if (confirm(t('queue:booking_list.delete_confirm'))) {
       deleteAppointmentMutation.mutate(id);
     }
   };
@@ -100,11 +100,15 @@ export default function BookingList({ bookings = [], branchName }) {
       {/* Header */}
       <div className="p-3.5 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">حجوزات اليوم (Today's Bookings)</h3>
-          <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">في انتظار الحضور بالعيادة ({branchName || 'الفرع'})</p>
+          <h3 className="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">
+            {t('queue:booking_list.title')}
+          </h3>
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
+            {t('queue:booking_list.subtitle', { branchName: branchName || t('common:branch.unknown') })}
+          </p>
         </div>
         <Badge variant="secondary" className="px-2 py-0.5 text-xs font-bold text-slate-700 bg-slate-100 shrink-0">
-          {bookings.length} محجوز
+          {t('queue:booking_list.booked_count', { count: bookings.length })}
         </Badge>
       </div>
 
@@ -115,8 +119,12 @@ export default function BookingList({ bookings = [], branchName }) {
             <div className="bg-slate-50 p-3 sm:p-4 rounded-full text-slate-400 mb-3 border border-slate-100">
               <CalendarDays className="h-7 w-7 sm:h-8 sm:w-8" />
             </div>
-            <p className="font-bold text-slate-700 text-sm">لا توجد حجوزات متبقية لليوم</p>
-            <p className="text-xs text-slate-400 mt-0.5">تم تسجيل وصول جميع المرضى المحجوزين.</p>
+            <p className="font-bold text-slate-700 text-sm">
+              {t('queue:booking_list.empty_title')}
+            </p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {t('queue:booking_list.empty_desc')}
+            </p>
           </div>
         ) : (
           bookings.map((booking) => {
@@ -134,7 +142,7 @@ export default function BookingList({ bookings = [], branchName }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h4 className="font-bold text-slate-800 text-sm leading-tight group-hover:text-clinic-700 transition-colors truncate max-w-[180px] sm:max-w-none" title={booking.patient?.name}>
-                          {booking.patient?.name || 'مريض غير مسجل'}
+                          {booking.patient?.name || t('queue:booking_list.unregistered')}
                         </h4>
                         {booking.patient?.medical_number && (
                           <span className="text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200/60 px-1.5 py-0.2 rounded font-bold shrink-0">
@@ -142,7 +150,9 @@ export default function BookingList({ bookings = [], branchName }) {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400 mt-0.5 font-medium truncate">{booking.patient?.phone || 'بدون هاتف'}</p>
+                      <p className="text-xs text-slate-400 mt-0.5 font-medium truncate">
+                        {booking.patient?.phone || t('queue:booking_list.no_phone')}
+                      </p>
                     </div>
                     <Badge variant={badgeVariant} className="text-[10px] uppercase font-bold py-0.5 px-2 shrink-0">
                       {booking.type}
@@ -153,20 +163,20 @@ export default function BookingList({ bookings = [], branchName }) {
                   <div className="border-t border-slate-100/90 pt-2.5 flex items-center justify-between gap-2">
                     <div
                       className="flex items-center gap-1 text-[11px] text-slate-500 font-semibold bg-slate-100/80 px-2 py-0.5 rounded-md shrink-0 cursor-default"
-                      title={`موعد الحجز: ${formatDateTime(booking.appointment_time)}`}
+                      title={t('queue:booking_list.booking_time', { time: formatDateTime(booking.appointment_time) })}
                     >
                       <Clock className="h-3 w-3 text-slate-400 shrink-0" />
                       <span className="whitespace-nowrap font-mono">{formatTimeOnly(booking.appointment_time) || formatDateTime(booking.appointment_time)}</span>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0 ml-auto">
+                    <div className="flex items-center gap-1 shrink-0 ms-auto">
                       <Button
                         variant="ghost"
                         size="sm"
                         disabled={deleteAppointmentMutation.isPending || checkInMutation.isPending}
                         onClick={() => handleEditClick(booking)}
                         className="h-7 w-7 p-0 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg shrink-0 transition-colors cursor-pointer"
-                        title="تعديل الحجز"
+                        title={t('queue:booking_list.edit_booking')}
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </Button>
@@ -177,7 +187,7 @@ export default function BookingList({ bookings = [], branchName }) {
                         disabled={deleteAppointmentMutation.isPending || checkInMutation.isPending}
                         onClick={() => handleDelete(booking.id)}
                         className="h-7 w-7 p-0 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg shrink-0 transition-colors cursor-pointer"
-                        title="إلغاء الحجز"
+                        title={t('queue:booking_list.delete_booking')}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -188,9 +198,9 @@ export default function BookingList({ bookings = [], branchName }) {
                         disabled={checkInMutation.isPending || deleteAppointmentMutation.isPending}
                         onClick={() => handleCheckIn(booking.id)}
                         leftIcon={<UserCheck className="h-3.5 w-3.5 shrink-0" />}
-                        className="whitespace-nowrap shrink-0 text-xs px-2.5 h-7 font-bold shadow-2xs transition-all hover:translate-x-0.5 rounded-lg cursor-pointer"
+                        className="whitespace-nowrap shrink-0 text-xs px-2.5 h-7 font-bold shadow-2xs transition-all hover:translate-x-0.5 rtl:hover:-translate-x-0.5 rounded-lg cursor-pointer"
                       >
-                        <span>وصول</span>
+                        <span>{t('queue:booking_list.check_in')}</span>
                       </Button>
                     </div>
                   </div>

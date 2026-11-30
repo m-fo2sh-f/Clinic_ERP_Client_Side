@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
   Stethoscope,
@@ -16,21 +17,37 @@ import {
   Receipt,
 } from 'lucide-react';
 import Select from '../components/ui/Select';
+import LanguageSwitcher from '../components/ui/LanguageSwitcher';
 import { useBranchContext } from '../context/BranchContext';
 import { getUserRoles } from '../utils/roleUtils';
 
-const getPageHeaderInfo = (pathname) => {
-  if (pathname.startsWith('/dashboard')) return { title: 'لوحة الاستقبال', subtitle: 'إدارة الحجوزات والانتظار' };
-  if (pathname.startsWith('/doctor')) return { title: 'عيادة الكشف الطبي', subtitle: 'الاستشارة والفحص' };
-  if (pathname.startsWith('/patients')) return { title: 'سجل المرضى', subtitle: 'الملفات الطبية' };
-  if (pathname.startsWith('/settings/prescription')) return { title: 'استوديو الروشتة', subtitle: 'تخصيص القوالب' };
-  if (pathname.startsWith('/settings/vitals')) return { title: 'القياسات الحيوية', subtitle: 'إعدادات الفحص' };
-  if (pathname.startsWith('/settings/services')) return { title: 'دليل الخدمات', subtitle: 'الخدمات والأسعار' };
-  if (pathname.startsWith('/settings')) return { title: 'إعدادات العيادة', subtitle: 'إعدادات النظام' };
+const getPageHeaderInfo = (pathname, t) => {
+  if (pathname.startsWith('/dashboard')) {
+    return { title: t('page_titles.dashboard_title'), subtitle: t('page_titles.dashboard_subtitle') };
+  }
+  if (pathname.startsWith('/doctor')) {
+    return { title: t('page_titles.doctor_title'), subtitle: t('page_titles.doctor_subtitle') };
+  }
+  if (pathname.startsWith('/patients')) {
+    return { title: t('page_titles.patients_title'), subtitle: t('page_titles.patients_subtitle') };
+  }
+  if (pathname.startsWith('/settings/prescription')) {
+    return { title: t('page_titles.prescription_settings_title'), subtitle: t('page_titles.prescription_settings_subtitle') };
+  }
+  if (pathname.startsWith('/settings/vitals')) {
+    return { title: t('page_titles.vitals_settings_title'), subtitle: t('page_titles.vitals_settings_subtitle') };
+  }
+  if (pathname.startsWith('/settings/services')) {
+    return { title: t('page_titles.services_settings_title'), subtitle: t('page_titles.services_settings_subtitle') };
+  }
+  if (pathname.startsWith('/settings')) {
+    return { title: t('page_titles.settings_title'), subtitle: t('page_titles.settings_subtitle') };
+  }
   return null;
 };
 
 export default function DashboardLayout({ children }) {
+  const { t } = useTranslation('common');
   const { branches, selectedBranchId, selectBranch, activeBranch, user, logout } = useBranchContext();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -44,7 +61,7 @@ export default function DashboardLayout({ children }) {
     email: '',
   };
 
-  const pageHeader = getPageHeaderInfo(location.pathname);
+  const pageHeader = getPageHeaderInfo(location.pathname, t);
 
   const userRoles = getUserRoles(currentUser);
   const userRolesDisplay = userRoles.map((r) => r.replace('_', ' ')).join(', ') || 'User';
@@ -64,7 +81,7 @@ export default function DashboardLayout({ children }) {
     ...(canAccessPrescription
       ? [
         {
-          name: 'Prespiration Layout',
+          name: t('nav.prescription_layout'),
           href: '/settings/prescription',
           icon: Printer,
           active: location.pathname === '/settings/prescription',
@@ -74,7 +91,7 @@ export default function DashboardLayout({ children }) {
     ...(canAccessServices
       ? [
         {
-          name: 'Clinic Services',
+          name: t('nav.clinic_services'),
           href: '/settings/services',
           icon: Receipt,
           active: location.pathname === '/settings/services',
@@ -84,7 +101,7 @@ export default function DashboardLayout({ children }) {
     ...(canAccessVitals
       ? [
         {
-          name: 'Vitals',
+          name: t('nav.vitals'),
           href: '/settings/vitals',
           icon: LayoutDashboard,
           active: location.pathname === '/settings/vitals',
@@ -97,7 +114,7 @@ export default function DashboardLayout({ children }) {
     ...(canAccessReception
       ? [
         {
-          name: 'Dashboard',
+          name: t('nav.dashboard'),
           icon: LayoutDashboard,
           href: '/dashboard',
           active: location.pathname === '/dashboard',
@@ -107,7 +124,7 @@ export default function DashboardLayout({ children }) {
     ...(canAccessDoctor
       ? [
         {
-          name: 'Doctor Room',
+          name: t('nav.doctor_room'),
           icon: Stethoscope,
           href: '/doctor',
           active: location.pathname === '/doctor',
@@ -115,7 +132,7 @@ export default function DashboardLayout({ children }) {
       ]
       : []),
     {
-      name: 'Patients Directory',
+      name: t('nav.patients_directory'),
       icon: Users,
       href: '/patients',
       active: location.pathname === '/patients',
@@ -142,12 +159,11 @@ export default function DashboardLayout({ children }) {
     <div className="min-h-screen bg-slate-50 flex overflow-x-hidden">
       {/* 
         Collapsible Push Sidebar:
-        When open: Takes w-64 of physical layout space and pushes the dashboard to the right.
+        When open: Takes w-64 of physical layout space and pushes the dashboard smoothly.
         When closed: Collapses to w-0, giving the dashboard 100% of the screen width.
-        No backdrop/overlay is used, so the dashboard remains fully visible and active!
       */}
       <aside
-        className={`bg-slate-900 text-white shrink-0 shadow-xl flex flex-col transition-all duration-300 ease-in-out overflow-hidden z-20 ${isSidebarOpen ? 'w-64 border-r border-slate-800' : 'w-0 border-r-0'
+        className={`bg-slate-900 text-white shrink-0 shadow-xl flex flex-col transition-all duration-300 ease-in-out overflow-hidden z-20 ${isSidebarOpen ? 'w-64 border-e border-slate-800' : 'w-0 border-e-0'
           }`}
         aria-hidden={!isSidebarOpen}
       >
@@ -160,14 +176,18 @@ export default function DashboardLayout({ children }) {
                 <Activity className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-base font-bold tracking-tight m-0 text-white leading-tight">Healios SaaS</h1>
-                <p className="text-[10px] text-clinic-400 font-semibold uppercase tracking-wider m-0">Clinic OS</p>
+                <h1 className="text-base font-bold tracking-tight m-0 text-white leading-tight">
+                  {t('brand.name')}
+                </h1>
+                <p className="text-[10px] text-clinic-400 font-semibold uppercase tracking-wider m-0">
+                  {t('brand.subtitle')}
+                </p>
               </div>
             </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-              title="إخفاء القائمة (Collapse Sidebar)"
+              title={t('nav.collapse_sidebar')}
             >
               <X className="h-4.5 w-4.5" />
             </button>
@@ -203,7 +223,7 @@ export default function DashboardLayout({ children }) {
                 >
                   <div className="flex items-center gap-3">
                     <Settings className="h-5 w-5 shrink-0 text-clinic-400" />
-                    <span>الإعدادات</span>
+                    <span>{t('nav.settings')}</span>
                   </div>
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 text-slate-400 ${isSettingsOpen ? 'rotate-180 text-white' : ''
@@ -212,7 +232,7 @@ export default function DashboardLayout({ children }) {
                 </button>
 
                 {isSettingsOpen && (
-                  <div className="mt-1 space-y-1 mr-3 pr-3 border-r-2 border-slate-800 animate-in fade-in slide-in-from-top-1 duration-150">
+                  <div className="mt-1 space-y-1 me-3 pe-3 border-e-2 border-slate-800 animate-in fade-in slide-in-from-top-1 duration-150">
                     {settingsSubItems.map((sub) => {
                       const SubIcon = sub.icon;
                       return (
@@ -240,14 +260,14 @@ export default function DashboardLayout({ children }) {
             <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 bg-slate-800/60 p-2.5 rounded-lg border border-slate-800">
               <div className="flex items-center gap-1.5 truncate">
                 <Key className="h-3.5 w-3.5 text-clinic-400 shrink-0" />
-                <span className="truncate">{activeBranch?.name}</span>
+                <span className="truncate">{activeBranch?.name || t('branch.main')}</span>
               </div>
               <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-clinic-500/20 text-clinic-300">
-                Clinic
+                {t('profile.clinic')}
               </span>
             </div>
             <div className="text-center text-[10px] text-slate-500">
-              v1.2.0-beta.1 (Multi-tenant)
+              {t('brand.version')}
             </div>
           </div>
         </div>
@@ -267,11 +287,11 @@ export default function DashboardLayout({ children }) {
                   ? 'bg-clinic-50 text-clinic-700 border-clinic-200'
                   : 'bg-slate-50/70 text-slate-700 hover:text-clinic-700 hover:bg-clinic-50/80 border-slate-200'
                   }`}
-                title={isSidebarOpen ? 'إخفاء القائمة الجانبية (Collapse)' : 'إظهار القائمة الجانبية (Expand)'}
+                title={isSidebarOpen ? t('nav.collapse_sidebar') : t('nav.expand_sidebar')}
               >
                 <Menu className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-clinic-600" />
                 <span className="text-xs font-bold hidden md:inline">
-                  {isSidebarOpen ? 'إخفاء القائمة' : 'القائمة'}
+                  {isSidebarOpen ? t('nav.hide_menu') : t('nav.toggle_menu')}
                 </span>
               </button>
 
@@ -282,14 +302,14 @@ export default function DashboardLayout({ children }) {
                     <Activity className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
                   </div>
                   <span className="font-extrabold text-sm text-slate-800 tracking-tight hidden xl:inline">
-                    Healios SaaS
+                    {t('brand.name')}
                   </span>
                 </div>
               )}
 
               {/* Dynamic Page Title & Subtitle */}
               {pageHeader && (
-                <div className="border-r border-slate-200 pr-2.5 mr-1 block">
+                <div className=" pe-2.5 me-1 block">
                   <h2 className="text-xs sm:text-sm font-bold text-slate-800 leading-tight m-0">
                     {pageHeader.title}
                   </h2>
@@ -300,8 +320,11 @@ export default function DashboardLayout({ children }) {
               )}
             </div>
 
-            {/* Right Controls (order-2 on < lg): Branch Switcher & User Profile */}
-            <div className="order-2 lg:order-3 flex items-center gap-2 sm:gap-3 shrink-0 ml-auto lg:ml-0">
+            {/* Right Controls (order-2 on < lg): Language Switcher, Branch Switcher & User Profile */}
+            <div className="order-2 lg:order-3 flex items-center gap-2 sm:gap-3 shrink-0 ms-auto lg:ms-0">
+              {/* Language Switcher */}
+              <LanguageSwitcher />
+
               {/* Branch Switcher Select Header */}
               <div className="w-32 sm:w-44 lg:w-48">
                 <Select
@@ -309,7 +332,7 @@ export default function DashboardLayout({ children }) {
                   onChange={(e) => {
                     selectBranch(e.target.value);
                   }}
-                  className="py-1 sm:py-1.5 pl-2 pr-6 sm:pr-8 border-slate-200 bg-slate-50/50 hover:bg-white text-[11px] sm:text-xs font-bold text-slate-700 cursor-pointer"
+                  className="py-1 sm:py-1.5 ps-2 pe-6 sm:pe-8 border-slate-200 bg-slate-50/50 hover:bg-white text-[11px] sm:text-xs font-bold text-slate-700 cursor-pointer"
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -323,7 +346,7 @@ export default function DashboardLayout({ children }) {
               <div className="relative">
                 <button
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
-                  className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 rounded-lg hover:bg-slate-50 text-left transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 rounded-lg hover:bg-slate-50 text-start transition-colors cursor-pointer"
                 >
                   <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-clinic-100 border border-clinic-250 flex items-center justify-center font-bold text-clinic-700 text-xs shrink-0">
                     {currentUser.name
@@ -348,7 +371,7 @@ export default function DashboardLayout({ children }) {
                 {isProfileOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setIsProfileOpen(false)} />
-                    <div className="absolute right-0 mt-2.5 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-4 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="absolute end-0 mt-2.5 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-4 animate-in fade-in slide-in-from-top-2 duration-150">
                       <div className="border-b border-slate-100 pb-3 mb-3">
                         <p className="text-sm font-bold text-slate-900">{currentUser.name}</p>
                         <p className="text-xs text-slate-450">{currentUser.email}</p>
@@ -362,17 +385,17 @@ export default function DashboardLayout({ children }) {
                             setIsProfileOpen(false);
                             navigate('/settings');
                           }}
-                          className="w-full text-left text-xs font-medium text-slate-600 hover:bg-slate-50 px-2 py-2 rounded-md flex items-center gap-2 cursor-pointer"
+                          className="w-full text-start text-xs font-medium text-slate-600 hover:bg-slate-50 px-2 py-2 rounded-md flex items-center gap-2 cursor-pointer"
                         >
                           <User className="h-4 w-4" />
-                          <span>My Profile Settings</span>
+                          <span>{t('profile.my_settings')}</span>
                         </button>
                         <button
                           onClick={handleLogout}
-                          className="w-full text-left text-xs font-medium text-red-650 hover:bg-red-50 px-2 py-2 rounded-md flex items-center gap-2 cursor-pointer"
+                          className="w-full text-start text-xs font-medium text-red-650 hover:bg-red-50 px-2 py-2 rounded-md flex items-center gap-2 cursor-pointer"
                         >
                           <LogOut className="h-4 w-4" />
-                          <span>Logout Session</span>
+                          <span>{t('profile.logout')}</span>
                         </button>
                       </div>
                     </div>
@@ -389,7 +412,7 @@ export default function DashboardLayout({ children }) {
           </div>
         </header>
 
-        {/* Content Container: Always completely active and pushed smoothly */}
+        {/* Content Container */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 w-full">
           {children}
         </main>

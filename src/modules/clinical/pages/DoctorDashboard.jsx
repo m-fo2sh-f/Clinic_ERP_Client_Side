@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useBranchContext } from '../../../context/BranchContext';
 import {
@@ -34,6 +35,7 @@ import {
 } from '../services/encounterDraftStorage';
 
 export default function DoctorDashboard() {
+  const { t } = useTranslation(['clinical', 'common']);
   const { activeBranch, user } = useBranchContext();
   const queryClient = useQueryClient();
   const branchId = activeBranch?.id;
@@ -243,13 +245,13 @@ export default function DoctorDashboard() {
     const encounterId = activeEncounter?.id || activeQueueItem?.encounter_id;
     if (!encounterId) return;
 
-    if (window.confirm('Are you sure you want to mark this patient as absent? The examination will be cancelled with no bill.')) {
+    if (window.confirm(t('clinical:header.abandon_confirm'))) {
       abandonMutation.mutate({
         encounterId,
         reason: 'Patient absent / no-show',
       });
     }
-  }, [activeEncounter, activeQueueItem, abandonMutation]);
+  }, [activeEncounter, activeQueueItem, abandonMutation, t]);
 
   const chronicDiseases = useMemo(() => {
     if (!patientHistory) return [];
@@ -308,7 +310,7 @@ export default function DoctorDashboard() {
     }
 
     // Use sensible default for chief complaint instead of blocking
-    const chiefComplaint = consultation.clinicalNotes.chiefComplaint?.trim() || 'كشف واستشارة طبية';
+    const chiefComplaint = consultation.clinicalNotes.chiefComplaint?.trim() || t('clinical:findings.chief_complaint');
 
     const payload = {
       encounterId,
@@ -382,6 +384,7 @@ export default function DoctorDashboard() {
     chronicDiseases,
     completeConsultationMutation,
     queryClient,
+    t,
   ]);
 
   // â”€â”€ Re-prescribe medication handlers with duplicate guard â”€â”€
@@ -434,7 +437,7 @@ export default function DoctorDashboard() {
         isNextDisabled={isNextDisabled}
         onAbandon={handleAbandon}
         isAbandoning={abandonMutation.isPending}
-        saveStatus={consultation.clinicalNotes.chiefComplaint ? 'Draft auto-saved' : null}
+        saveStatus={consultation.clinicalNotes.chiefComplaint ? t('clinical:header.saved') : null}
       />
 
       {isQueueOpen && (

@@ -62,6 +62,11 @@ api.interceptors.request.use(
     if (activeBranchId) {
       config.headers['X-Branch-ID'] = activeBranchId;
     }
+
+    // 🌐 Dynamic Language Injection on every request
+    const currentLocale = localStorage.getItem('healios_locale') || 'ar';
+    config.headers['Accept-Language'] = currentLocale;
+
     return config;
   },
   (error) => Promise.reject(error)

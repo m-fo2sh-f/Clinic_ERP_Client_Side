@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CreditCard,
   Banknote,
@@ -23,6 +24,7 @@ export default function PaymentModal({
   onClose,
   onPaymentSuccess,
 }) {
+  const { t } = useTranslation(['billing', 'common']);
   const [currentInvoice, setCurrentInvoice] = useState(initialInvoice);
 
   const {
@@ -100,15 +102,15 @@ export default function PaymentModal({
     }
 
     if (!isAllowedToPay) {
-      setErrorMessage('Invoice cannot be collected before doctor completes the examination and status changes to pending payment.');
+      setErrorMessage(t('billing:modal.underpaid', { amount: invoiceTotal }));
       return;
     }
 
     if (!isExactMatch) {
       setErrorMessage(
         balanceDiff > 0
-          ? `Amount paid is less than invoice total by ${balanceDiff.toFixed(2)} EGP`
-          : `Amount paid exceeds invoice total by ${Math.abs(balanceDiff).toFixed(2)} EGP`
+          ? t('billing:modal.underpaid', { amount: balanceDiff.toFixed(2) })
+          : t('billing:modal.overpaid', { amount: Math.abs(balanceDiff).toFixed(2) })
       );
       return;
     }
@@ -142,7 +144,7 @@ export default function PaymentModal({
     } catch (err) {
       console.error('Payment failed:', err);
       setErrorMessage(
-        err?.response?.data?.message || err.message || 'Payment processing failed. Please try again.'
+        err?.response?.data?.message || err.message || t('common:errors.general')
       );
     } finally {
       setIsSubmitting(false);
@@ -157,7 +159,6 @@ export default function PaymentModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in">
       <div
         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]"
-        dir="ltr"
       >
         {/* MODAL HEADER */}
         <div className="bg-slate-900 text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between border-b border-slate-800">
@@ -167,13 +168,13 @@ export default function PaymentModal({
             </div>
             <div>
               <h3 className="font-bold text-sm sm:text-base m-0 flex items-center gap-2">
-                Collect Patient Payment
+                {t('billing:modal.title')}
                 <span className="text-[11px] sm:text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-mono border border-slate-700">
                   #{currentInvoice?.invoice_number}
                 </span>
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 m-0">
-                Patient: <strong className="text-white">{currentInvoice?.patient?.name || 'Clinic Patient'}</strong>
+                {t('billing:modal.patient')}: <strong className="text-white">{currentInvoice?.patient?.name || 'Clinic Patient'}</strong>
               </p>
             </div>
           </div>
@@ -192,7 +193,7 @@ export default function PaymentModal({
               <div className="inline-flex p-3 bg-emerald-100 text-emerald-600 rounded-full">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h4 className="text-base sm:text-lg font-bold text-slate-900 m-0">Payment Collected Successfully!</h4>
+              <h4 className="text-base sm:text-lg font-bold text-slate-900 m-0">{t('billing:modal.payment_success')}</h4>
               <p className="text-xs text-slate-500">
                 Appointment marked as completed and transaction recorded.
               </p>
@@ -216,7 +217,7 @@ export default function PaymentModal({
 
               <div className="space-y-1 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Patient:</span>
+                  <span className="text-slate-500">{t('billing:modal.patient')}:</span>
                   <span className="font-bold">{completedInvoice?.patient?.name}</span>
                 </div>
                 <div className="flex justify-between">
@@ -242,15 +243,15 @@ export default function PaymentModal({
               {/* Totals & Breakdown */}
               <div className="pt-2 border-t border-slate-200 space-y-1">
                 <div className="flex justify-between font-bold text-sm text-slate-900 pt-1">
-                  <span>Total Paid:</span>
+                  <span>{t('billing:modal.total_due')}</span>
                   <span>{invoiceTotal.toFixed(2)} EGP</span>
                 </div>
                 <div className="flex justify-between text-[11px] text-slate-600">
-                  <span>Payment Method:</span>
+                  <span>{t('billing:modal.payment_method')}:</span>
                   <span className="font-semibold">
-                    {paymentMode === 'cash' && 'Cash'}
-                    {paymentMode === 'visa' && 'Card (Visa/Mastercard)'}
-                    {paymentMode === 'split' && `Split: Cash ${cashNum} EGP | Card ${visaNum} EGP`}
+                    {paymentMode === 'cash' && t('billing:modal.cash')}
+                    {paymentMode === 'visa' && t('billing:modal.visa')}
+                    {paymentMode === 'split' && `${t('billing:modal.split')}: ${cashNum} EGP | ${visaNum} EGP`}
                   </span>
                 </div>
               </div>
@@ -267,13 +268,13 @@ export default function PaymentModal({
                 className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer text-xs"
               >
                 <Printer className="h-4 w-4" />
-                Print Receipt
+                {t('billing:modal.print_receipt')}
               </button>
               <button
                 onClick={onClose}
                 className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
               >
-                Close
+                {t('common:actions.close')}
               </button>
             </div>
           </div>
@@ -344,7 +345,7 @@ export default function PaymentModal({
                   onChange={(e) => setSelectedServiceId(e.target.value)}
                   className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 font-medium focus:ring-1 focus:ring-clinic-500"
                 >
-                  <option value="">+ Add service to invoice...</option>
+                  <option value="">+ {t('billing:manage_services.add_service')}...</option>
                   {availableServices.map((svc) => (
                     <option key={svc.id} value={svc.id}>
                       {svc.name} — ({Number(svc.price).toFixed(0)} EGP)
@@ -358,20 +359,20 @@ export default function PaymentModal({
                   className="bg-clinic-600 hover:bg-clinic-700 disabled:bg-slate-200 text-white disabled:text-slate-400 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   {isAddingItem ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                  <span>Add</span>
+                  <span>{t('common:actions.add')}</span>
                 </button>
               </div>
 
               {/* Running Total */}
               <div className="pt-2 border-t border-slate-200 flex justify-between items-center font-bold text-sm text-slate-900">
-                <span>Total Amount Due:</span>
+                <span>{t('billing:modal.total_due')}</span>
                 <span className="text-emerald-600 font-mono text-base">{invoiceTotal.toFixed(2)} EGP</span>
               </div>
             </div>
 
             {/* Payment Method Selector Tabs */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-slate-700">Payment Method:</label>
+              <label className="block text-xs font-bold text-slate-700">{t('billing:modal.payment_method')}</label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
@@ -383,7 +384,7 @@ export default function PaymentModal({
                   }`}
                 >
                   <Banknote className="h-4 w-4 text-emerald-600" />
-                  <span>Cash</span>
+                  <span>{t('billing:modal.cash')}</span>
                 </button>
 
                 <button
@@ -396,7 +397,7 @@ export default function PaymentModal({
                   }`}
                 >
                   <CreditCard className="h-4 w-4 text-sky-600" />
-                  <span>Card (Visa)</span>
+                  <span>{t('billing:modal.visa')}</span>
                 </button>
 
                 <button
@@ -409,7 +410,7 @@ export default function PaymentModal({
                   }`}
                 >
                   <Split className="h-4 w-4 text-indigo-600" />
-                  <span>Split</span>
+                  <span>{t('billing:modal.split')}</span>
                 </button>
               </div>
             </div>
@@ -419,7 +420,7 @@ export default function PaymentModal({
               {(paymentMode === 'cash' || paymentMode === 'split') && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Cash Amount:
+                    {t('billing:modal.cash_amount')}
                   </label>
                   <div className="relative">
                     <input
@@ -429,10 +430,10 @@ export default function PaymentModal({
                       value={cashAmount}
                       onChange={(e) => setCashAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full pr-12 pl-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                      className="w-full pe-12 ps-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:bg-white"
                       required
                     />
-                    <span className="absolute right-3 top-2.5 text-xs text-slate-400 font-semibold">EGP</span>
+                    <span className="absolute end-3 top-2.5 text-xs text-slate-400 font-semibold">EGP</span>
                   </div>
                 </div>
               )}
@@ -441,7 +442,7 @@ export default function PaymentModal({
                 <div className="space-y-2">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Card Amount:
+                      {t('billing:modal.visa_amount')}
                     </label>
                     <div className="relative">
                       <input
@@ -451,22 +452,22 @@ export default function PaymentModal({
                         value={visaAmount}
                         onChange={(e) => setVisaAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full pr-12 pl-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:bg-white"
+                        className="w-full pe-12 ps-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:bg-white"
                         required
                       />
-                      <span className="absolute right-3 top-2.5 text-xs text-slate-400 font-semibold">EGP</span>
+                      <span className="absolute end-3 top-2.5 text-xs text-slate-400 font-semibold">EGP</span>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Transaction Ref / Auth Code (Optional):
+                      {t('billing:modal.visa_ref')}
                     </label>
                     <input
                       type="text"
                       value={visaRef}
                       onChange={(e) => setVisaRef(e.target.value)}
-                      placeholder="e.g. TXN-889922 or last 4 digits"
+                      placeholder={t('billing:modal.visa_ref_placeholder')}
                       className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-sky-500 focus:bg-white"
                     />
                   </div>
@@ -477,11 +478,11 @@ export default function PaymentModal({
             {/* RECONCILIATION SUMMARY BOX */}
             <div className="p-3.5 rounded-xl border bg-slate-50/80 space-y-2 text-xs">
               <div className="flex justify-between text-slate-600">
-                <span>Amount Due:</span>
+                <span>{t('billing:modal.total_due')}</span>
                 <strong className="font-mono">{invoiceTotal.toFixed(2)} EGP</strong>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Total Entered:</span>
+                <span>{t('billing:modal.total_entered')}</span>
                 <strong className="font-mono">{totalEntered.toFixed(2)} EGP</strong>
               </div>
               <div className="pt-2 border-t border-slate-200 flex justify-between items-center font-bold">
@@ -489,15 +490,15 @@ export default function PaymentModal({
                 {isExactMatch ? (
                   <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full text-[11px]">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Exact Match (100%)
+                    {t('billing:modal.exact_match')}
                   </span>
                 ) : balanceDiff > 0 ? (
                   <span className="text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full text-[11px]">
-                    Remaining: {balanceDiff.toFixed(2)} EGP
+                    {t('billing:modal.balance_due')} {balanceDiff.toFixed(2)} EGP
                   </span>
                 ) : (
                   <span className="text-red-700 bg-red-100 px-2.5 py-1 rounded-full text-[11px]">
-                    Overpaid: {Math.abs(balanceDiff).toFixed(2)} EGP
+                    {t('billing:modal.overpaid', { amount: Math.abs(balanceDiff).toFixed(2) })}
                   </span>
                 )}
               </div>
@@ -517,12 +518,12 @@ export default function PaymentModal({
                 {isSubmitting || processPaymentMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Processing Payment...</span>
+                    <span>{t('billing:modal.processing')}</span>
                   </>
                 ) : (
                   <>
                     <ShieldCheck className="h-4 w-4" />
-                    <span>Confirm Payment ({totalEntered.toFixed(2)} EGP)</span>
+                    <span>{t('billing:modal.confirm_payment')} ({totalEntered.toFixed(2)} EGP)</span>
                   </>
                 )}
               </button>
@@ -531,7 +532,7 @@ export default function PaymentModal({
                 onClick={onClose}
                 className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors cursor-pointer text-xs"
               >
-                Close
+                {t('common:actions.close')}
               </button>
             </div>
           </form>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { CLINICAL_TOGGLES } from '../../constants/templateOptions';
 
@@ -7,13 +8,15 @@ export default function ClinicalTogglesCard({
   onToggleChange,
   disabled = false,
 }) {
+  const { t } = useTranslation('settings');
+
   return (
-    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 animate-in fade-in text-left" dir="ltr">
+    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 animate-in fade-in text-start">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 m-0">Clinical Content &amp; Print Controls</h3>
+          <h3 className="text-sm font-bold text-slate-900 m-0">{t('prescription.clinical_toggles.title')}</h3>
           <p className="text-xs text-slate-500 mt-0.5 m-0">
-            Configure clinical sections, medical diagnostics, refraction cards, and verification elements rendered on the prescription.
+            {t('prescription.clinical_toggles.subtitle')}
           </p>
         </div>
       </div>
@@ -21,7 +24,7 @@ export default function ClinicalTogglesCard({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {CLINICAL_TOGGLES.map((item) => {
           const Icon = item.icon;
-          const isEnabled = settings?.[item.key] !== false;
+          const isEnabled = settings?.[item.key] ?? item.defaultValue;
 
           return (
             <div
@@ -34,12 +37,12 @@ export default function ClinicalTogglesCard({
               } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
             >
               <div className="flex items-start gap-3">
-                <div className={`p-2 rounded-lg mt-0.5 ${isEnabled ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                <div className={`p-2 rounded-lg mt-0.5 shrink-0 ${isEnabled ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
                   <Icon className="h-4 w-4" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 text-xs m-0">{item.label}</h4>
-                  <p className="text-[11px] text-slate-500 leading-relaxed font-normal mt-0.5 m-0">{item.desc}</p>
+                  <h4 className="font-bold text-slate-900 text-xs m-0">{t(item.labelKey)}</h4>
+                  <p className="text-[11px] text-slate-500 leading-relaxed font-normal mt-0.5 m-0">{t(item.descKey)}</p>
                 </div>
               </div>
 

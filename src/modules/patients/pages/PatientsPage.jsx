@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Users,
   Search,
@@ -28,6 +29,7 @@ import PatientHistoryModal from '../../clinical/components/PatientHistoryModal';
 import { getUserRoles } from '../../../utils/roleUtils';
 
 export default function PatientsPage() {
+  const { t } = useTranslation(['patients', 'common']);
   const { activeBranch, user } = useBranchContext();
   const branchId = activeBranch?.id;
 
@@ -61,11 +63,11 @@ export default function PatientsPage() {
         <div>
           <h2 className="text-lg font-bold text-slate-900 m-0 flex items-center gap-2">
             <Users className="h-5 w-5 text-clinic-600 shrink-0" />
-            <span>Patients Directory & Medical Profiles</span>
+            <span>{t('patients:title')}</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5 font-medium">
-            سجلات وبيانات المرضى والتاريخ المرضي للزيارات والفحوصات
-            {isLoading && <Loader2 className="h-3.5 w-3.5 text-clinic-600 animate-spin inline-block ml-2" />}
+            {t('patients:subtitle')}
+            {isLoading && <Loader2 className="h-3.5 w-3.5 text-clinic-600 animate-spin inline-block ms-2" />}
           </p>
         </div>
       </div>
@@ -73,30 +75,30 @@ export default function PatientsPage() {
       {/* ─── STATS SUMMARY WIDGETS ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-3 sm:p-3.5 bg-clinic-50 text-clinic-600 rounded-bl-xl">
+          <div className="absolute top-0 end-0 p-3 sm:p-3.5 bg-clinic-50 text-clinic-600 rounded-bs-xl">
             <Users className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
           </div>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Patients</p>
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('patients:stats.registered')}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5 sm:mt-2">{patients.length}</p>
-          <p className="text-xs text-slate-500 mt-1 font-medium">Recorded in active branch directory</p>
+          <p className="text-xs text-slate-500 mt-1 font-medium">{t('patients:stats.registered_desc')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-3 sm:p-3.5 bg-emerald-50 text-emerald-600 rounded-bl-xl">
+          <div className="absolute top-0 end-0 p-3 sm:p-3.5 bg-emerald-50 text-emerald-600 rounded-bs-xl">
             <UserCheck className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
           </div>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Completed Consultations</p>
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('patients:stats.completed_consultations')}</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5 sm:mt-2">{totalCompletedVisits}</p>
-          <p className="text-xs text-emerald-600 font-medium">Finished clinical examinations</p>
+          <p className="text-xs text-emerald-600 font-medium">{t('patients:stats.completed_desc')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-3 sm:p-3.5 bg-indigo-50 text-indigo-600 rounded-bl-xl">
+          <div className="absolute top-0 end-0 p-3 sm:p-3.5 bg-indigo-50 text-indigo-600 rounded-bs-xl">
             <Sparkles className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
           </div>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Search Query</p>
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('patients:stats.active_query')}</p>
           <p className="text-base sm:text-lg font-bold text-slate-800 mt-1.5 sm:mt-2 truncate">
-            {searchQuery ? `"${searchQuery}"` : 'All Patients'}
+            {searchQuery ? `"${searchQuery}"` : t('patients:stats.all_patients')}
           </p>
           <p className="text-xs text-slate-500 font-medium">Instant name & phone filter</p>
         </div>
@@ -107,23 +109,23 @@ export default function PatientsPage() {
         <CardHeader className="p-3.5 sm:p-5 bg-slate-50/50 border-b border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
           <CardTitle className="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
             <FileText className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-clinic-600 shrink-0" />
-            <span>Patient Directory List</span>
+            <span>{t('patients:title')}</span>
           </CardTitle>
 
           {/* Search Box */}
           <div className="relative w-full sm:w-80">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by patient name or phone..."
-              className="w-full pl-9 pr-8 py-1.5 sm:py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-clinic-500 transition-all"
+              placeholder={t('patients:search.placeholder')}
+              className="w-full ps-9 pe-8 py-1.5 sm:py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-clinic-500 transition-all text-start"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                className="absolute end-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -135,30 +137,27 @@ export default function PatientsPage() {
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 text-slate-400">
               <Loader2 className="h-8 w-8 text-clinic-600 animate-spin mb-3" />
-              <span className="text-xs font-semibold">Loading patients directory...</span>
+              <span className="text-xs font-semibold">{t('common:actions.loading')}</span>
             </div>
           ) : isError ? (
             <div className="p-8 text-center text-red-500 font-bold">
-              Failed to load patient records. Please try refreshing.
+              {t('common:errors.general')}
             </div>
           ) : patients.length === 0 ? (
             <div className="py-16 text-center text-slate-400">
               <Users className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-sm font-bold text-slate-700 m-0">No Patients Found</p>
-              <p className="text-xs text-slate-400 mt-1 m-0">
-                {searchQuery ? `No matching records found for "${searchQuery}"` : 'No patients registered under this branch yet.'}
-              </p>
+              <p className="text-sm font-bold text-slate-700 m-0">{t('patients:table.no_patients')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-[640px] w-full text-left border-collapse">
+              <table className="min-w-[640px] w-full text-start border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                    <th className="py-3.5 px-6">Patient Name</th>
-                    <th className="py-3.5 px-6">Phone Contact</th>
-                    <th className="py-3.5 px-6">Gender / Age</th>
-                    <th className="py-3.5 px-6 text-center">Completed Visits</th>
-                    <th className="py-3.5 px-6 text-right">Actions</th>
+                    <th className="py-3.5 px-6 text-start">{t('patients:table.name')}</th>
+                    <th className="py-3.5 px-6 text-start">{t('patients:table.phone')}</th>
+                    <th className="py-3.5 px-6 text-start">{t('patients:table.age_gender')}</th>
+                    <th className="py-3.5 px-6 text-center">{t('patients:table.completed_visits')}</th>
+                    <th className="py-3.5 px-6 text-end">{t('patients:table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs font-medium text-slate-700">
@@ -179,12 +178,12 @@ export default function PatientsPage() {
                       <td className="py-4 px-6 font-mono text-slate-600">
                         <div className="flex items-center gap-1.5">
                           <Phone className="h-3.5 w-3.5 text-slate-400" />
-                          <span>{patient.phone || 'N/A'}</span>
+                          <span>{patient.phone || '-'}</span>
                         </div>
                       </td>
 
                       <td className="py-4 px-6 capitalize">
-                        {patient.gender || 'N/A'} {patient.age ? `• ${patient.age} yrs` : ''}
+                        {patient.gender || '-'} {patient.age ? `• ${patient.age} yrs` : ''}
                       </td>
 
                       <td className="py-4 px-6 text-center">
@@ -195,13 +194,13 @@ export default function PatientsPage() {
                               variant={visitsCount > 0 ? 'success' : 'secondary'}
                               className="font-bold text-xs px-2.5 py-0.5"
                             >
-                              {visitsCount} Visits
+                              {visitsCount}
                             </Badge>
                           );
                         })()}
                       </td>
 
-                      <td className="py-4 px-6 text-right">
+                      <td className="py-4 px-6 text-end">
                         <div className="flex items-center justify-end gap-2 flex-wrap">
                           {isClinicalStaff && (
                             <Button
@@ -209,10 +208,10 @@ export default function PatientsPage() {
                               size="sm"
                               onClick={() => setHistoryPatientId(patient.id)}
                               className="font-bold text-xs gap-1.5 text-clinic-700 bg-clinic-50/80 hover:bg-clinic-600 hover:text-white border-clinic-200 cursor-pointer"
-                              title="فتح السجل الطبي والكشوفات السابقة والأدوية"
+                              title={t('patients:table.medical_history')}
                             >
                               <Stethoscope className="h-3.5 w-3.5" />
-                              <span>الملف الطبي</span>
+                              <span>{t('patients:table.medical_history')}</span>
                             </Button>
                           )}
                           <Button
@@ -222,8 +221,8 @@ export default function PatientsPage() {
                             className="font-semibold text-xs gap-1.5 hover:bg-slate-100 text-slate-700 cursor-pointer"
                           >
                             <FileText className="h-3.5 w-3.5" />
-                            <span>التفاصيل</span>
-                            <ChevronRight className="h-3.5 w-3.5" />
+                            <span>{t('patients:table.view_profile')}</span>
+                            <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                           </Button>
                         </div>
                       </td>
@@ -246,7 +245,7 @@ export default function PatientsPage() {
             <div>
               <div className="flex items-center gap-2">
                 <DialogTitle className="text-xl font-extrabold text-slate-900 m-0">
-                  {patientDetail?.name || 'Patient Medical Profile'}
+                  {patientDetail?.name || t('patients:detail_modal.title')}
                 </DialogTitle>
                 {patientDetail?.mrn && (
                   <Badge variant="secondary" className="font-mono text-[11px] font-semibold">
@@ -265,10 +264,10 @@ export default function PatientsPage() {
         {isDetailLoading ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400">
             <Loader2 className="h-6 w-6 text-clinic-600 animate-spin mb-2" />
-            <span className="text-xs font-semibold">Loading medical history...</span>
+            <span className="text-xs font-semibold">{t('common:actions.loading')}</span>
           </div>
         ) : patientDetail ? (
-          <div className="space-y-6 mt-4 max-h-[70vh] overflow-y-auto pr-1">
+          <div className="space-y-6 mt-4 max-h-[70vh] overflow-y-auto pe-1">
             {/* Patient Meta Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
@@ -276,7 +275,7 @@ export default function PatientsPage() {
                   <Calendar className="h-3 w-3" /> Age
                 </span>
                 <span className="text-sm font-extrabold text-slate-800 mt-0.5 block">
-                  {patientDetail.age ? `${patientDetail.age} yrs` : 'N/A'}
+                  {patientDetail.age ? `${patientDetail.age} yrs` : '-'}
                 </span>
               </div>
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
@@ -284,7 +283,7 @@ export default function PatientsPage() {
                   <BadgeCheck className="h-3 w-3" /> Gender
                 </span>
                 <span className="text-sm font-extrabold text-slate-800 mt-0.5 block capitalize">
-                  {patientDetail.gender || 'N/A'}
+                  {patientDetail.gender || '-'}
                 </span>
               </div>
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
@@ -292,7 +291,7 @@ export default function PatientsPage() {
                   <Phone className="h-3 w-3" /> Phone
                 </span>
                 <span className="text-sm font-extrabold text-slate-800 mt-0.5 block font-mono truncate">
-                  {patientDetail.phone || 'N/A'}
+                  {patientDetail.phone || '-'}
                 </span>
               </div>
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
@@ -331,7 +330,7 @@ export default function PatientsPage() {
                   }`}
                 >
                   <Stethoscope className="h-3.5 w-3.5" />
-                  الكشوفات والزيارات السريرية ({patientDetail.encounters?.length || 0})
+                  {t('patients:detail_modal.tab_encounters', { count: patientDetail.encounters?.length || 0 })}
                 </button>
                 <button
                   type="button"
@@ -351,13 +350,13 @@ export default function PatientsPage() {
                 <div>
                   {!patientDetail.encounters?.length ? (
                     <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-100 text-slate-400 text-xs">
-                      لا توجد كشوفات أو زيارات سريرية مسجلة لهذا المريض حتى الآن.
+                      {t('patients:detail_modal.no_encounters')}
                     </div>
                   ) : (
-                    <div className="relative pl-5 border-l-2 border-slate-200 space-y-4 my-2">
+                    <div className="relative ps-5 border-s-2 border-slate-200 space-y-4 my-2">
                       {patientDetail.encounters.map((enc) => (
                         <div key={enc.id} className="relative">
-                          <div className="absolute -left-[27px] top-1.5 h-3.5 w-3.5 rounded-full bg-clinic-600 border-2 border-white ring-2 ring-clinic-100" />
+                          <div className="absolute -start-[27px] top-1.5 h-3.5 w-3.5 rounded-full bg-clinic-600 border-2 border-white ring-2 ring-clinic-100" />
                           <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-2 hover:bg-white transition-colors">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-slate-800 capitalize flex items-center gap-1.5">
@@ -389,7 +388,7 @@ export default function PatientsPage() {
                             {/* Chief Complaint if staff has permission */}
                             {formatClinicalText(enc.chief_complaint) && (
                               <p className="text-[11px] text-slate-600 bg-white p-2 rounded border border-slate-100 m-0">
-                                <span className="font-semibold text-slate-700">الشكوى: </span>
+                                <span className="font-semibold text-slate-700">{t('patients:detail_modal.chief_complaint')}: </span>
                                 {formatClinicalText(enc.chief_complaint)}
                               </p>
                             )}
@@ -397,7 +396,7 @@ export default function PatientsPage() {
                             {/* Diagnosis if available */}
                             {formatClinicalText(enc.diagnosis) && (
                               <p className="text-[11px] text-slate-600 bg-white p-2 rounded border border-slate-100 m-0">
-                                <span className="font-semibold text-slate-700">التشخيص: </span>
+                                <span className="font-semibold text-slate-700">{t('patients:detail_modal.diagnoses')}: </span>
                                 {formatClinicalText(enc.diagnosis)}
                               </p>
                             )}
@@ -407,7 +406,7 @@ export default function PatientsPage() {
                               <div className="bg-clinic-50/50 p-2.5 rounded-lg border border-clinic-150 space-y-1.5">
                                 <span className="text-[11px] font-bold text-clinic-800 flex items-center gap-1.5">
                                   <Pill className="h-3 w-3 text-clinic-600 shrink-0" />
-                                  الأدوية الموصوفة ({enc.prescription.items.length}):
+                                  {t('patients:detail_modal.prescribed_meds')} ({enc.prescription.items.length}):
                                 </span>
                                 <div className="space-y-1">
                                   {enc.prescription.items.map((item, idx) => (
@@ -455,10 +454,10 @@ export default function PatientsPage() {
                       لا توجد مواعيد إدارية مسجلة لهذا المريض.
                     </div>
                   ) : (
-                    <div className="relative pl-5 border-l-2 border-slate-200 space-y-4 my-2">
+                    <div className="relative ps-5 border-s-2 border-slate-200 space-y-4 my-2">
                       {patientDetail.appointments.map((appt) => (
                         <div key={appt.id} className="relative">
-                          <div className="absolute -left-[27px] top-1.5 h-3.5 w-3.5 rounded-full bg-slate-400 border-2 border-white ring-2 ring-slate-100" />
+                          <div className="absolute -start-[27px] top-1.5 h-3.5 w-3.5 rounded-full bg-slate-400 border-2 border-white ring-2 ring-slate-100" />
                           <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/80 space-y-1 hover:bg-white transition-colors">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-slate-800 capitalize">

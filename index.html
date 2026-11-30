@@ -1,10 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Healios Clinic ERP</title>
+
+    <!-- Zero-FOUC Synchronous Direction & Language Initializer -->
+    <script>
+      (function() {
+        try {
+          var raw = localStorage.getItem('healios_locale');
+          var lang = raw === 'en' ? 'en' : 'ar';
+          var dir = lang === 'ar' ? 'rtl' : 'ltr';
+          document.documentElement.setAttribute('lang', lang);
+          document.documentElement.setAttribute('dir', dir);
+        } catch (e) {
+          document.documentElement.setAttribute('lang', 'ar');
+          document.documentElement.setAttribute('dir', 'rtl');
+        }
+      })();
+    </script>
+
+    <!-- Preconnect & Non-blocking Font Loading for Cairo (Arabic) & Inter (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap"
+    />
   </head>
   <body>
     <div id="root"></div>

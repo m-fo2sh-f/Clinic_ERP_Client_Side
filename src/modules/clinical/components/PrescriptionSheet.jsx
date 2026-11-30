@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import { Pill, Printer, Plus, Trash2, FileCheck, Calendar, Eye, X, History, Star } from 'lucide-react';
 import Button from '../../../components/ui/Button';
@@ -45,6 +46,7 @@ export default function PrescriptionSheet({
   vitalsConfig = null,
   onOpenHistory,
 }) {
+  const { t } = useTranslation(['clinical', 'common']);
   const { settings: templateSettings } = usePrescriptionTemplate(branchId, doctorId);
   const [fontSizeOverride, setFontSizeOverride] = useState(null);
 
@@ -184,9 +186,9 @@ export default function PrescriptionSheet({
             size="sm"
             onClick={() => setIsPreviewOpen(true)}
             className="gap-1.5"
-            title="Preview how prescription will print"
+            title={t('clinical:prescription.preview')}
           >
-            <Eye className="h-4 w-4" /> Preview Rx
+            <Eye className="h-4 w-4" /> {t('clinical:prescription.preview')}
           </Button>
 
           {/* Real React-To-Print Trigger */}
@@ -196,7 +198,7 @@ export default function PrescriptionSheet({
             onClick={safeHandlePrint}
             className="gap-1.5 bg-clinic-600 hover:bg-clinic-700 text-white"
           >
-            <Printer className="h-4 w-4" /> Print Prescription
+            <Printer className="h-4 w-4" /> {t('common:actions.print')}
           </Button>
         </div>
       </CardHeader>
@@ -244,7 +246,7 @@ export default function PrescriptionSheet({
           <div className="space-y-4">
             <div className="flex justify-between items-center flex-wrap gap-2">
               <h3 className="text-xs font-bold uppercase text-slate-700 m-0">
-                Prescribed Medications (الأدوية المصروفة)
+                {t('clinical:prescription.medications')}
               </h3>
               <div className="flex items-center gap-2">
                 <Button
@@ -253,10 +255,10 @@ export default function PrescriptionSheet({
                   size="sm"
                   onClick={() => setIsCatalogModalOpen(true)}
                   className="no-print text-xs gap-1.5 text-amber-800 bg-amber-50/80 hover:bg-amber-100 border-amber-200 cursor-pointer font-bold"
-                  title="إدارة وتعديل جدول أدوية الطبيب الخاصة والجرعات الافتراضية"
+                  title={t('clinical:prescription.catalog_modal')}
                 >
                   <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
-                  <span>أدويتي وقائمتي السريعة</span>
+                  <span>{t('clinical:prescription.catalog_modal')}</span>
                 </Button>
 
                 {typeof onOpenHistory === 'function' && (
@@ -266,10 +268,10 @@ export default function PrescriptionSheet({
                     size="sm"
                     onClick={onOpenHistory}
                     className="no-print text-xs gap-1.5 text-clinic-700 bg-clinic-50/80 hover:bg-clinic-100 border-clinic-200 cursor-pointer font-bold"
-                    title="استعراض الأدوية المصروفة للمريض في الكشوفات السابقة مع إمكانية إعادة صرفها بضغطة زر"
+                    title={t('clinical:prescription.history_title')}
                   >
                     <History className="h-3.5 w-3.5 text-clinic-600" />
-                    <span>أدوية الكشوفات السابقة</span>
+                    <span>{t('clinical:prescription.copy_all_meds')}</span>
                   </Button>
                 )}
                 <Button
@@ -278,7 +280,7 @@ export default function PrescriptionSheet({
                   onClick={onAddMedication}
                   className="no-print text-xs gap-1"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add Medication
+                  <Plus className="h-3.5 w-3.5" /> {t('clinical:prescription.add_medication')}
                 </Button>
               </div>
             </div>
@@ -446,7 +448,7 @@ export default function PrescriptionSheet({
               }
             }}
             isLoading={effectiveIsSubmitting}
-            loadingText="Saving Examination..."
+            loadingText={t('clinical:prescription.completing')}
             disabled={isPrescriptionSaved}
             leftIcon={<FileCheck className="h-4 w-4" />}
             className={`px-6 ${
@@ -455,7 +457,7 @@ export default function PrescriptionSheet({
                 : 'bg-emerald-600 hover:bg-emerald-700'
             }`}
           >
-            <span>{isPrescriptionSaved ? 'Examination Completed ✓' : 'Complete Examination & Save Rx'}</span>
+            <span>{isPrescriptionSaved ? `${t('common:status.completed')} ✓` : t('clinical:prescription.complete_exam')}</span>
           </Button>
         </div>
       </CardContent>

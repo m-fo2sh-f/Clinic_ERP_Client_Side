@@ -1,0 +1,46 @@
+{
+  "search": {
+    "placeholder": "ابحث عن دواء بالاسم التجاري أو العلمي...",
+    "no_results": "لم يتم العثور على أدوية مطابقة للبحث.",
+    "loading": "جارٍ البحث في دليل الأدوية...",
+    "min_chars": "اكتب حرفين على الأقل لبدء البحث"
+  },
+  "catalog": {
+    "title": "دليل الأدوية والمفضلة",
+    "subtitle": "استعرض الدليل الدوائي المصري الرسمي أو قائمتك المفضلة",
+    "search_catalog": "بحث في دليل الأدوية...",
+    "add_custom": "إضافة دواء مخصص",
+    "custom_name": "الاسم التجاري للدواء",
+    "custom_form": "الشكل الدوائي",
+    "custom_strength": "التركيز / القوة",
+    "custom_notes": "الجرعة والتعليمات الافتراضية",
+    "add_to_rx": "إضافة للروشتة",
+    "added_to_rx": "تمت الإضافة للروشتة",
+    "save_custom": "حفظ في دليلي الخاص"
+  },
+  "dosage_chips": {
+    "once_daily": "مرة واحدة يومياً",
+    "twice_daily": "مرتان يومياً",
+    "thrice_daily": "3 مرات يومياً",
+    "four_times_daily": "4 مرات يومياً",
+    "every_12_hours": "كل 12 ساعة",
+    "every_8_hours": "كل 8 ساعات",
+    "before_meals": "قبل الأكل",
+    "after_meals": "بعد الأكل",
+    "as_needed": "عند اللزوم فقط",
+    "at_bedtime": "قبل النوم مباشرة"
+  },
+  "forms": {
+    "tablet": "أقراص (Tablet)",
+    "capsule": "كبسولات (Capsule)",
+    "syrup": "شراب (Syrup)",
+    "suspension": "معلق (Suspension)",
+    "drops": "نقط (Drops)",
+    "injection": "حقن / أمبول (Injection)",
+    "ointment": "مرهم (Ointment)",
+    "cream": "كريم (Cream)",
+    "inhaler": "بخاخ استنشاق (Inhaler)",
+    "spray": "بخاخ موضعي (Spray)",
+    "sachet": "فوار / أكياس (Sachet)"
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QuickActions from '../components/QuickActions';
 import BookingList from '../components/BookingList';
 import LiveQueue from '../components/LiveQueue';
@@ -14,19 +15,20 @@ import PendingPaymentsDrawer from '../../billing/components/PendingPaymentsDrawe
 import ErrorBoundary from '../../../components/ui/ErrorBoundary';
 
 export default function ReceptionistDashboard() {
+  const { t } = useTranslation(['queue', 'billing', 'common']);
   const { activeBranch } = useBranchContext();
-  const [targetDate, setTargetDate] = useState(formatDateToYMD(new Date()));
+  const [targetDate] = useState(formatDateToYMD(new Date()));
   const [isPaymentsOpen, setIsPaymentsOpen] = useState(false);
 
   const branchId = activeBranch?.id;
-  const branchName = activeBranch ? activeBranch.name : 'Unknown Branch';
+  const branchName = activeBranch ? activeBranch.name : t('common:branch.unknown');
 
   useQueueWebSocket(branchId);
   const { pendingInvoices, pendingCount } = useBilling(branchId);
 
-  const { data: appointments = [], isLoading, isError } = useAppointmentsQuery(branchId, targetDate);
+  const { data: appointments = [], isLoading: _isLoading, isError } = useAppointmentsQuery(branchId, targetDate);
 
-  const { bookings, queue, stats, patients } = useMemo(() => {
+  const { bookings, stats, patients } = useMemo(() => {
     const activeBookings = [];
     const activeQueue = [];
     const patientsMap = new Map();
@@ -74,7 +76,7 @@ export default function ReceptionistDashboard() {
   if (isError) {
     return (
       <div className="flex items-center justify-center h-96">
-        <p className="text-red-500 font-bold">Error loading appointments. Please try again.</p>
+        <p className="text-red-500 font-bold">{t('common:errors.general')}</p>
       </div>
     );
   }
@@ -90,11 +92,11 @@ export default function ReceptionistDashboard() {
               ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-500 ring-2 ring-emerald-500/30 animate-pulse'
               : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
           }`}
-          title="فواتير الانتظار المعلقة"
+          title={t('billing:pending_invoices.title')}
         >
           <Receipt className={`h-4 w-4 ${pendingCount > 0 ? 'text-white' : 'text-emerald-600'}`} />
-          <span className="hidden sm:inline">فواتير معلقة</span>
-          <span className="sm:hidden">الفواتير</span>
+          <span className="hidden sm:inline">{t('billing:pending_invoices.badge')}</span>
+          <span className="sm:hidden">{t('billing:pending_invoices.badge')}</span>
           {pendingCount > 0 ? (
             <span className="bg-white text-emerald-700 font-mono text-[11px] px-2 py-0.2 rounded-full font-black">
               {pendingCount}
@@ -111,7 +113,7 @@ export default function ReceptionistDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
         {/* COLUMN 1: CONTROL DESK & STATS */}
         <div className="md:col-span-12 xl:col-span-3 space-y-4 sm:space-y-6">
-          <ErrorBoundary title="خطأ في الإجراءات السريعة">
+          <ErrorBoundary title="Quick Actions Error">
             <QuickActions
               stats={stats}
               patients={patients}
@@ -121,7 +123,7 @@ export default function ReceptionistDashboard() {
 
         {/* COLUMN 2: BOOKINGS LIST */}
         <div className="md:col-span-6 xl:col-span-4">
-          <ErrorBoundary title="خطأ في جدول الحجوزات">
+          <ErrorBoundary title="Bookings List Error">
             <BookingList
               bookings={bookings}
               branchName={branchName}
@@ -131,7 +133,7 @@ export default function ReceptionistDashboard() {
 
         {/* COLUMN 3: LIVE WAITING QUEUE */}
         <div className="md:col-span-6 xl:col-span-5">
-          <ErrorBoundary title="خطأ في صالة الانتظار الحية">
+          <ErrorBoundary title="Live Queue Error">
             <LiveQueue
               onOpenPayments={() => setIsPaymentsOpen(true)}
             />
@@ -140,7 +142,7 @@ export default function ReceptionistDashboard() {
       </div>
 
       {/* Slide-over Pending Payments Drawer */}
-      <ErrorBoundary title="خطأ في سداد الفواتير">
+      <ErrorBoundary title="Billing Drawer Error">
         <PendingPaymentsDrawer
           isOpen={isPaymentsOpen}
           onClose={() => setIsPaymentsOpen(false)}

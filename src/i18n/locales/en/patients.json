@@ -1,0 +1,41 @@
+{
+  "title": "Patients Directory & Medical Profiles",
+  "subtitle": "Patient records, medical history, clinical encounters and examinations",
+  "stats": {
+    "registered": "Registered Patients",
+    "registered_desc": "Recorded in active branch directory",
+    "completed_consultations": "Completed Consultations",
+    "completed_desc": "Finished clinical examinations",
+    "active_query": "Active Search Query",
+    "all_patients": "All Patients"
+  },
+  "search": {
+    "placeholder": "Search by patient name, phone number, or MRN..."
+  },
+  "table": {
+    "name": "Patient Name",
+    "mrn": "File No. (MRN)",
+    "phone": "Phone Number",
+    "age_gender": "Age / Gender",
+    "last_visit": "Last Visit",
+    "completed_visits": "Visits",
+    "actions": "Actions",
+    "view_profile": "Medical Profile",
+    "medical_history": "History",
+    "no_patients": "No patients found matching your search.",
+    "never_visited": "No prior visits"
+  },
+  "detail_modal": {
+    "title": "Patient Medical Record & File",
+    "tab_encounters": "Clinical Consultations ({{count}})",
+    "tab_vitals": "Vitals History",
+    "tab_prescriptions": "Prescriptions",
+    "encounter_date": "Visit Date",
+    "doctor": "Examining Doctor",
+    "chief_complaint": "Chief Complaint",
+    "diagnoses": "Diagnoses",
+    "prescribed_meds": "Prescribed Medications",
+    "no_encounters": "No previous consultations found for this patient.",
+    "close": "Close Record"
+  }
+}

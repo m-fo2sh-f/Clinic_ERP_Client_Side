@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Stethoscope,
   HeartPulse,
@@ -30,6 +31,7 @@ export default function DoctorHeader({
   isAbandoning = false,
   saveStatus = null,
 }) {
+  const { t } = useTranslation('clinical');
   const displayActivePatient = activeQueueItem || activePatient;
   const count = waitingCount !== undefined ? waitingCount : (Array.isArray(waitingItems) ? waitingItems.length : 0);
 
@@ -62,14 +64,14 @@ export default function DoctorHeader({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80 shrink-0">
                   <HeartPulse className="h-3.5 w-3.5 text-amber-600 animate-pulse" />
-                  <span>العليه الدور:</span>
+                  <span>{t('header.active_turn')}</span>
                 </span>
                 <span className="font-extrabold text-slate-900 text-sm sm:text-base truncate">
                   {patientName}
                 </span>
                 {queueNo && (
                   <Badge variant="success" className="font-mono text-xs font-bold px-2 py-0.5 shrink-0">
-                    رقم الدور #{String(queueNo).padStart(2, '0')}
+                    {t('header.turn_number', { number: String(queueNo).padStart(2, '0') })}
                   </Badge>
                 )}
                 {medicalNumber && (
@@ -81,8 +83,8 @@ export default function DoctorHeader({
             ) : (
               <div className="flex items-center gap-2 text-slate-500 text-xs sm:text-sm">
                 <span className="inline-block w-2 h-2 rounded-full bg-slate-300"></span>
-                <span className="font-semibold text-slate-700">لا يوجد مريض قيد الفحص حالياً</span>
-                <span className="text-slate-400 text-xs hidden sm:inline">— اضغط &quot;نداء التالي&quot; لبدء الكشف</span>
+                <span className="font-semibold text-slate-700">{t('header.no_active_patient')}</span>
+                <span className="text-slate-400 text-xs hidden sm:inline">{t('header.click_call_next')}</span>
               </div>
             )}
           </div>
@@ -96,18 +98,19 @@ export default function DoctorHeader({
             variant="outline"
             size="sm"
             onClick={onToggleQueue}
-            className={`flex items-center gap-1.5 font-bold text-xs py-2 px-3 rounded-xl border transition-all cursor-pointer shadow-2xs ${isQueueOpen
-              ? 'border-clinic-500 text-clinic-700 bg-clinic-50/80 ring-2 ring-clinic-200'
-              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            title="فتح / إغلاق قائمة انتظار العيادة"
+            className={`flex items-center gap-1.5 font-bold text-xs py-2 px-3 rounded-xl border transition-all cursor-pointer shadow-2xs ${
+              isQueueOpen
+                ? 'border-clinic-500 text-clinic-700 bg-clinic-50/80 ring-2 ring-clinic-200'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+            title={t('header.toggle_queue_title')}
           >
             {isQueueOpen ? (
               <PanelRightClose className="h-4 w-4 text-clinic-600 shrink-0" />
             ) : (
               <PanelRightOpen className="h-4 w-4 text-slate-600 shrink-0" />
             )}
-            <span>طابور الانتظار</span>
+            <span>{t('header.waiting_queue')}</span>
             <Badge
               variant={count > 0 ? 'success' : 'secondary'}
               className="text-[11px] font-extrabold px-1.5 py-0.2"
@@ -120,10 +123,10 @@ export default function DoctorHeader({
           {saveStatus && (
             <div
               className="hidden lg:flex items-center gap-1 text-[11px] text-slate-400 font-medium px-2.5 py-1.5 bg-slate-50 rounded-xl border border-slate-200/60 shrink-0"
-              title="تم حفظ المسودة محلياً"
+              title={t('header.saved')}
             >
               <Check className="h-3.5 w-3.5 text-emerald-500" />
-              <span>محفوظ</span>
+              <span>{t('header.saved')}</span>
             </div>
           )}
 
@@ -138,9 +141,9 @@ export default function DoctorHeader({
               loadingText="..."
               leftIcon={<UserX className="h-3.5 w-3.5 text-rose-500 shrink-0" />}
               className="border-rose-200 bg-white text-rose-700 hover:bg-rose-50 hover:border-rose-300 font-bold text-xs py-2 px-3 rounded-xl shadow-2xs shrink-0 cursor-pointer"
-              title="تسجيل غياب المريض وإلغاء الكشف"
+              title={t('header.abandon_title')}
             >
-              <span>غائب</span>
+              <span>{t('header.absent')}</span>
             </Button>
           )}
 
@@ -152,13 +155,13 @@ export default function DoctorHeader({
             onClick={onNextPatient}
             isLoading={isCallingNext}
             disabled={isNextDisabled || isCallingNext}
-            loadingText="نداء..."
+            loadingText={t('header.calling')}
             leftIcon={<Siren className="h-3.5 w-3.5 shrink-0" />}
-            rightIcon={<ChevronRight className="h-3.5 w-3.5 shrink-0 hidden sm:inline" />}
+            rightIcon={<ChevronRight className="h-3.5 w-3.5 shrink-0 hidden sm:inline rtl:rotate-180" />}
             className="bg-clinic-600 hover:bg-clinic-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs py-2 px-3 sm:px-4 rounded-xl shadow-xs shrink-0 cursor-pointer"
-            title={isNextDisabled ? 'يرجى إنهاء الكشف الحالي أولاً' : 'نداء المريض التالي في الدور'}
+            title={isNextDisabled ? t('header.finish_first') : t('header.call_next_title')}
           >
-            <span>نداء التالي</span>
+            <span>{t('header.call_next')}</span>
           </Button>
         </div>
       </div>

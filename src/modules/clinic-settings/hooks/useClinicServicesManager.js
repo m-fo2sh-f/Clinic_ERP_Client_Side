@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getBranchServices,
@@ -13,6 +14,7 @@ export const servicesKeys = {
 };
 
 export function useClinicServicesManager(branchId, isReadOnly = false) {
+  const { t } = useTranslation(['settings', 'common']);
   const queryClient = useQueryClient();
   const queryKey = servicesKeys.branch(branchId);
 
@@ -47,11 +49,11 @@ export function useClinicServicesManager(branchId, isReadOnly = false) {
     mutationFn: (newService) => createBranchService({ ...newService, branch_id: branchId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      showFeedback('success', 'تمت إضافة الخدمة الطبية وتسعيرها بنجاح.');
+      showFeedback('success', t('settings:services.create_success'));
       setIsModalOpen(false);
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'فشل إنشاء الخدمة الطبية.';
+      const msg = err?.response?.data?.message || t('settings:services.create_error');
       showFeedback('error', msg);
     },
   });
@@ -61,11 +63,11 @@ export function useClinicServicesManager(branchId, isReadOnly = false) {
     mutationFn: ({ id, data }) => updateBranchService(id, { ...data, branch_id: branchId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      showFeedback('success', 'تم تعديل بيانات وسعر الخدمة بنجاح.');
+      showFeedback('success', t('settings:services.update_success'));
       setIsModalOpen(false);
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'فشل تحديث الخدمة.';
+      const msg = err?.response?.data?.message || t('settings:services.update_error');
       showFeedback('error', msg);
     },
   });
@@ -75,16 +77,15 @@ export function useClinicServicesManager(branchId, isReadOnly = false) {
     mutationFn: (id) => deleteBranchService(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      showFeedback('success', 'تم حذف الخدمة الطبية بنجاح.');
+      showFeedback('success', t('settings:services.delete_success'));
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'فشل حذف الخدمة.';
+      const msg = err?.response?.data?.message || t('settings:services.delete_error');
       showFeedback('error', msg);
     },
   });
 
   // Filtered services
-  // Search filtering by name or code
   const filteredServices = useMemo(() => {
     if (!searchQuery.trim()) return services;
     const term = searchQuery.toLowerCase().trim();
@@ -122,14 +123,14 @@ export function useClinicServicesManager(branchId, isReadOnly = false) {
 
   const handleDelete = useCallback(async (serviceId) => {
     if (isReadOnly) return;
-    if (window.confirm('هل أنت متأكد من رغبتك في حذف هذه الخدمة الطبية؟')) {
+    if (window.confirm(t('settings:services.delete_confirm'))) {
       try {
         await deleteMutation.mutateAsync(serviceId);
       } catch {
         // Handled by mutation onError feedback toast
       }
     }
-  }, [isReadOnly, deleteMutation]);
+  }, [isReadOnly, deleteMutation, t]);
 
   return {
     services: filteredServices,

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import {
   Save,
@@ -36,6 +37,7 @@ import {
 } from '../constants/prescriptionConstants';
 
 export default function PrescriptionSettingsPage() {
+  const { t } = useTranslation(['settings', 'common']);
   const { activeBranch } = useBranchContext();
   const outletCtx = useOutletContext() || {};
   const selectedDoctorId = outletCtx.selectedDoctorId || null;
@@ -89,7 +91,7 @@ export default function PrescriptionSettingsPage() {
     if (isPrintingRef.current) return;
     try {
       handleTestPrint();
-    } catch (_e) {
+    } catch {
       isPrintingRef.current = false;
     }
   }, [handleTestPrint]);
@@ -159,7 +161,7 @@ export default function PrescriptionSettingsPage() {
     return (
       <div className="py-24 flex items-center justify-center gap-3 text-slate-500 text-xs">
         <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
-        <span>Loading prescription template and layout engine...</span>
+        <span>{t('settings:prescription.loading')}</span>
       </div>
     );
   }
@@ -167,13 +169,13 @@ export default function PrescriptionSettingsPage() {
   const isBusy = isSaving || isUploading || isDeleting;
 
   return (
-    <div className="space-y-6 animate-in fade-in text-left" dir="ltr">
+    <div className="space-y-6 animate-in fade-in text-start">
       {/* Top Action Bar */}
       <div className="bg-white px-6 py-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-bold text-slate-900 m-0">Prescription Engine &amp; Layout Studio</h2>
+          <h2 className="text-sm font-bold text-slate-900 m-0">{t('settings:prescription.engine_title')}</h2>
           <p className="text-xs text-slate-500 mt-0.5 m-0">
-            Design standard flow layouts with calibrated margins or drag-and-drop nodes in the Freeform Canvas Studio.
+            {t('settings:prescription.engine_desc')}
           </p>
         </div>
 
@@ -185,7 +187,7 @@ export default function PrescriptionSettingsPage() {
             className="flex-1 sm:flex-none px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
           >
             <Printer className="h-4 w-4 text-slate-600" />
-            <span>Test Print</span>
+            <span>{t('settings:prescription.test_print')}</span>
           </button>
 
           <Button
@@ -195,7 +197,7 @@ export default function PrescriptionSettingsPage() {
             className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
           >
             {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            <span>Save Changes</span>
+            <span>{isSaving ? t('settings:prescription.saving') : t('settings:prescription.save_changes')}</span>
           </Button>
         </div>
       </div>
@@ -219,7 +221,7 @@ export default function PrescriptionSettingsPage() {
       )}
 
       {/* Layout Engine Mode Toggle */}
-      <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-2">
+      <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <button
           type="button"
           disabled={isBusy}
@@ -231,7 +233,7 @@ export default function PrescriptionSettingsPage() {
           }`}
         >
           <LayoutTemplate className="h-4 w-4" />
-          <span>Standard Flow &amp; Calibrated Margins</span>
+          <span>{t('settings:prescription.layout_modes.standard_flow')}</span>
         </button>
 
         <button
@@ -245,7 +247,7 @@ export default function PrescriptionSettingsPage() {
           }`}
         >
           <Move className="h-4 w-4" />
-          <span>Freeform Canvas Studio (Interactive Drag &amp; Drop)</span>
+          <span>{t('settings:prescription.layout_modes.freeform_canvas')}</span>
         </button>
       </div>
 
@@ -256,6 +258,8 @@ export default function PrescriptionSettingsPage() {
           onChangeLayout={(newLayout) => handleFieldChange('freeform_layout', newLayout)}
           paperSize={paperSize}
           onPaperSizeChange={(ps) => handleFieldChange('paper_size', ps)}
+          templateSettings={current}
+          onChangeField={handleFieldChange}
           guideImageUrl={current.guide_image_url}
           onUploadGuideImage={(file) => handleUploadImage(file, 'guide_image')}
           onDeleteGuideImage={() => handleDeleteImage('guide_image')}
@@ -298,33 +302,35 @@ export default function PrescriptionSettingsPage() {
           {/* Standard Flow Column & Vitals Arrangement Card */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
             <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 m-0">Standard Flow Layout Structure</h3>
+              <h3 className="text-sm font-bold text-slate-900 m-0">{t('settings:prescription.standard_flow.title')}</h3>
               <p className="text-xs text-slate-500 mt-0.5 m-0">
-                Choose the structural distribution of vital signs, eye refraction, and medications on the sheet.
+                {t('settings:prescription.standard_flow.subtitle')}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Column arrangement selector */}
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-2">Prescription Column Format:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-2">
+                  {t('settings:prescription.standard_flow.column_format')}
+                </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleFieldChange('standard_flow_layout', STANDARD_FLOW_LAYOUTS.SIDE_BY_SIDE)}
-                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start gap-1 transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start text-start gap-1 transition-all cursor-pointer ${
                       (current.standard_flow_layout || STANDARD_FLOW_LAYOUTS.SIDE_BY_SIDE) === STANDARD_FLOW_LAYOUTS.SIDE_BY_SIDE
                         ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Columns2 className="h-4 w-4 text-blue-600" />
-                      <span>Side-by-Side (2 Columns)</span>
+                      <Columns2 className="h-4 w-4 text-blue-600 shrink-0" />
+                      <span>{t('settings:prescription.standard_flow.side_by_side')}</span>
                     </div>
                     <span className="text-[10px] text-slate-500 font-normal">
-                      Vitals &amp; Refraction on left; Medications on right.
+                      {t('settings:prescription.standard_flow.side_by_side_desc')}
                     </span>
                   </button>
 
@@ -332,18 +338,18 @@ export default function PrescriptionSettingsPage() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleFieldChange('standard_flow_layout', STANDARD_FLOW_LAYOUTS.STACKED)}
-                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start gap-1 transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start text-start gap-1 transition-all cursor-pointer ${
                       current.standard_flow_layout === STANDARD_FLOW_LAYOUTS.STACKED
                         ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Rows3 className="h-4 w-4 text-blue-600" />
-                      <span>Stacked (1 Column)</span>
+                      <Rows3 className="h-4 w-4 text-blue-600 shrink-0" />
+                      <span>{t('settings:prescription.standard_flow.stacked')}</span>
                     </div>
                     <span className="text-[10px] text-slate-500 font-normal">
-                      Full-width vitals banner above full-width medications list.
+                      {t('settings:prescription.standard_flow.stacked_desc')}
                     </span>
                   </button>
                 </div>
@@ -351,24 +357,26 @@ export default function PrescriptionSettingsPage() {
 
               {/* Vitals orientation selector */}
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-2">Vitals Display Orientation:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-2">
+                  {t('settings:prescription.standard_flow.vitals_orientation')}
+                </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleFieldChange('vitals_direction', VITALS_DIRECTIONS.HORIZONTAL)}
-                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start gap-1 transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start text-start gap-1 transition-all cursor-pointer ${
                       (current.vitals_direction || VITALS_DIRECTIONS.HORIZONTAL) === VITALS_DIRECTIONS.HORIZONTAL
                         ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <AlignHorizontalJustifyStart className="h-4 w-4 text-blue-600" />
-                      <span>Horizontal (Flow)</span>
+                      <AlignHorizontalJustifyStart className="h-4 w-4 text-blue-600 shrink-0" />
+                      <span>{t('settings:prescription.standard_flow.horizontal')}</span>
                     </div>
                     <span className="text-[10px] text-slate-500 font-normal">
-                      Inline wrap of active clinic vitals.
+                      {t('settings:prescription.standard_flow.horizontal_desc')}
                     </span>
                   </button>
 
@@ -376,18 +384,18 @@ export default function PrescriptionSettingsPage() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleFieldChange('vitals_direction', VITALS_DIRECTIONS.VERTICAL)}
-                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start gap-1 transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-start text-start gap-1 transition-all cursor-pointer ${
                       current.vitals_direction === VITALS_DIRECTIONS.VERTICAL
                         ? 'border-blue-600 bg-blue-50/70 text-blue-900 shadow-2xs'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <AlignVerticalJustifyStart className="h-4 w-4 text-blue-600" />
-                      <span>Vertical (List)</span>
+                      <AlignVerticalJustifyStart className="h-4 w-4 text-blue-600 shrink-0" />
+                      <span>{t('settings:prescription.standard_flow.vertical')}</span>
                     </div>
                     <span className="text-[10px] text-slate-500 font-normal">
-                      Stacked rows ideal for multi-vital exams.
+                      {t('settings:prescription.standard_flow.vertical_desc')}
                     </span>
                   </button>
                 </div>
@@ -439,6 +447,7 @@ export default function PrescriptionSettingsPage() {
           advice={SAMPLE_PRESCRIPTION_DATA.advice}
           followUpDate={SAMPLE_PRESCRIPTION_DATA.followUpDate}
           visionData={SAMPLE_PRESCRIPTION_DATA.visionData}
+          isPreview={true}
         />
       </div>
     </div>

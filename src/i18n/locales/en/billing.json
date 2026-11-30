@@ -1,0 +1,43 @@
+{
+  "pending_invoices": {
+    "title": "Pending Invoices",
+    "subtitle": "Uncollected payments awaiting cashier action",
+    "drawer_title": "Waiting Invoices Drawer",
+    "no_pending": "No pending invoices to collect.",
+    "badge": "Pending Bills",
+    "badge_count": "{{count}} Pending"
+  },
+  "modal": {
+    "title": "Process Invoice Payment",
+    "invoice_no": "Invoice #{{number}}",
+    "patient": "Patient",
+    "payment_method": "Payment Method",
+    "cash": "Cash",
+    "visa": "Card / Electronic (Visa)",
+    "split": "Split Payment (Cash + Card)",
+    "total_due": "Total Due:",
+    "cash_amount": "Cash Amount:",
+    "visa_amount": "Card / Visa Amount:",
+    "visa_ref": "Transaction / Authorization Ref:",
+    "visa_ref_placeholder": "e.g. POS-984321",
+    "total_entered": "Total Entered:",
+    "balance_due": "Remaining Due:",
+    "exact_match": "Exact match — Ready to complete payment.",
+    "overpaid": "Amount entered exceeds invoice total by {{amount}}.",
+    "underpaid": "Remaining balance to pay: {{amount}}.",
+    "confirm_payment": "Confirm & Process Payment",
+    "processing": "Processing Payment...",
+    "print_receipt": "Print Payment Receipt",
+    "payment_success": "Payment Processed Successfully!"
+  },
+  "manage_services": {
+    "title": "Manage Invoice Services & Procedures",
+    "add_service": "Add Service to Bill",
+    "service_select": "Select Service / Procedure",
+    "price": "Price",
+    "quantity": "Qty",
+    "total": "Total",
+    "remove": "Remove Item",
+    "no_items": "No billable items added yet."
+  }
+}

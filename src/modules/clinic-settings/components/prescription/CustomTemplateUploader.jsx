@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Upload, Trash2, Image as ImageIcon, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import { ALLOWED_IMAGE_CONFIG } from '../../constants/prescriptionConstants';
 
@@ -11,6 +12,7 @@ export default function CustomTemplateUploader({
   isDeleting = false,
   disabled = false,
 }) {
+  const { t } = useTranslation('settings');
   const fileInputRef = useRef(null);
   const [localError, setLocalError] = useState(null);
 
@@ -32,29 +34,29 @@ export default function CustomTemplateUploader({
       await onUpload(file);
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err) {
-      setLocalError(err?.message || 'Failed to upload image to server.');
+      setLocalError(err?.message || t('prescription.uploader.upload_error'));
     }
   };
 
   const handleDelete = async () => {
-    if (window.confirm('Permanently delete the current custom prescription stationery image from server?')) {
+    if (window.confirm(t('prescription.uploader.delete_confirm'))) {
       setLocalError(null);
       try {
         await onDelete();
         if (fileInputRef.current) fileInputRef.current.value = '';
       } catch (err) {
-        setLocalError(err?.message || 'Failed to delete image from server.');
+        setLocalError(err?.message || t('prescription.uploader.delete_error'));
       }
     }
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 animate-in fade-in text-left" dir="ltr">
+    <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 animate-in fade-in text-start">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900 m-0">Custom Stationery Background Image</h3>
+          <h3 className="text-sm font-bold text-slate-900 m-0">{t('prescription.uploader.title')}</h3>
           <p className="text-xs text-slate-500 mt-0.5 m-0">
-            Supported formats: JPG, PNG, WebP up to {ALLOWED_IMAGE_CONFIG.maxSizeFormatted}. SVG and PDF files are blocked for security.
+            {t('prescription.uploader.subtitle', { max: ALLOWED_IMAGE_CONFIG.maxSizeFormatted })}
           </p>
         </div>
       </div>
@@ -79,10 +81,10 @@ export default function CustomTemplateUploader({
             <div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>Stationery Image Active on Server</span>
+                <span>{t('prescription.uploader.active_title')}</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1 m-0">
-                This image will serve as the physical background stationery for all clinic prescriptions.
+                {t('prescription.uploader.active_desc')}
               </p>
             </div>
           </div>
@@ -103,7 +105,7 @@ export default function CustomTemplateUploader({
               className="px-3.5 py-2 bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               {isUploading ? <Loader2 className="h-4 w-4 animate-spin text-blue-600" /> : <Upload className="h-4 w-4" />}
-              <span>Replace Image</span>
+              <span>{t('prescription.uploader.replace')}</span>
             </button>
 
             <button
@@ -113,7 +115,7 @@ export default function CustomTemplateUploader({
               className="px-3.5 py-2 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               {isDeleting ? <Loader2 className="h-4 w-4 animate-spin text-red-600" /> : <Trash2 className="h-4 w-4" />}
-              <span>Delete</span>
+              <span>{t('prescription.uploader.delete')}</span>
             </button>
           </div>
         </div>
@@ -135,10 +137,10 @@ export default function CustomTemplateUploader({
           </div>
           <div>
             <p className="text-xs font-bold text-slate-800 m-0">
-              {isUploading ? 'Uploading and validating image on server...' : 'Click to upload stationery image or drag and drop here'}
+              {isUploading ? t('prescription.uploader.uploading') : t('prescription.uploader.drop_prompt')}
             </p>
             <p className="text-[11px] text-slate-400 mt-1 m-0">
-              High-resolution PNG, JPG, or WebP sized for A4 or A5 (max {ALLOWED_IMAGE_CONFIG.maxSizeFormatted})
+              {t('prescription.uploader.drop_hint', { max: ALLOWED_IMAGE_CONFIG.maxSizeFormatted })}
             </p>
           </div>
         </div>

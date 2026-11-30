@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getPrescriptionTemplate,
@@ -14,6 +15,7 @@ export const prescriptionTemplateKeys = {
 };
 
 export function usePrescriptionTemplate(branchId, doctorId = null) {
+  const { t } = useTranslation(['settings', 'common']);
   const queryClient = useQueryClient();
   const [statusMessage, setStatusMessage] = useState(null);
 
@@ -44,10 +46,10 @@ export function usePrescriptionTemplate(branchId, doctorId = null) {
     mutationFn: (updatedPayload) => updatePrescriptionTemplate(updatedPayload, branchId, doctorId),
     onSuccess: (savedData) => {
       queryClient.setQueryData(queryKey, savedData);
-      showStatus('success', 'تم حفظ وتحديث إعدادات وقالب الروشتة الطبية بنجاح.');
+      showStatus('success', t('settings:prescription.save_success'));
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'حدث خطأ أثناء حفظ الإعدادات، يرجى المحاولة مرة أخرى.';
+      const msg = err?.response?.data?.message || t('settings:prescription.save_error');
       showStatus('error', msg);
     },
   });
@@ -61,10 +63,10 @@ export function usePrescriptionTemplate(branchId, doctorId = null) {
     },
     onSuccess: (updatedTemplate) => {
       queryClient.setQueryData(queryKey, updatedTemplate);
-      showStatus('success', 'تم رفع وتثبيت الصورة بنجاح.');
+      showStatus('success', t('settings:prescription.upload_success'));
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'فشل رفع الصورة إلى السيرفر.';
+      const msg = err?.response?.data?.message || t('settings:prescription.upload_error');
       showStatus('error', msg);
     },
   });
@@ -77,25 +79,29 @@ export function usePrescriptionTemplate(branchId, doctorId = null) {
     },
     onSuccess: (updatedTemplate) => {
       queryClient.setQueryData(queryKey, updatedTemplate);
-      showStatus('success', 'تم حذف الصورة بنجاح.');
+      showStatus('success', t('settings:prescription.delete_success'));
     },
     onError: (err) => {
-      const msg = err?.response?.data?.message || 'فشل حذف الصورة من السيرفر.';
+      const msg = err?.response?.data?.message || t('settings:prescription.delete_error');
       showStatus('error', msg);
     },
   });
 
   // Client-side file pre-validation
   const validateImageFile = useCallback((file) => {
-    if (!file) return 'لم يتم اختيار أي ملف.';
+    if (!file) return t('settings:prescription.validation.no_file');
     if (!ALLOWED_IMAGE_CONFIG.mimeTypes.includes(file.type)) {
-      return `صيغة الملف غير مدعومة (${file.type || 'غير معروف'}). يُسمح بـ JPG و PNG و WebP فقط.`;
+      return t('settings:prescription.validation.unsupported_type', {
+        type: file.type || t('common:status.unknown'),
+      });
     }
     if (file.size > ALLOWED_IMAGE_CONFIG.maxSizeBytes) {
-      return `حجم الصورة يتجاوز الحد الأقصى (${ALLOWED_IMAGE_CONFIG.maxSizeFormatted}).`;
+      return t('settings:prescription.validation.max_size', {
+        max: ALLOWED_IMAGE_CONFIG.maxSizeFormatted,
+      });
     }
     return null;
-  }, []);
+  }, [t]);
 
   return {
     settings,

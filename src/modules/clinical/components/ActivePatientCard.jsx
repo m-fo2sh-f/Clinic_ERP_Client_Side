@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   UserRound,
   HeartPulse,
@@ -27,9 +28,9 @@ import { useUpdatePatientMutation } from '../../patients/hooks/usePatients';
 /**
  * Helper to calculate or format patient age
  */
-const formatAge = (patient, history) => {
-  if (patient?.age) return `${patient.age} yrs`;
-  if (history?.age) return `${history.age} yrs`;
+const formatAge = (patient, history, t) => {
+  if (patient?.age) return t('clinical:active_patient.age_format', { count: patient.age });
+  if (history?.age) return t('clinical:active_patient.age_format', { count: history.age });
   const dob = patient?.dob || patient?.date_of_birth || history?.date_of_birth;
   if (!dob) return null;
   const birthDate = new Date(dob);
@@ -40,18 +41,18 @@ const formatAge = (patient, history) => {
   if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
     age--;
   }
-  return `${age} yrs`;
+  return t('clinical:active_patient.age_format', { count: age });
 };
 
 /**
  * Helper to format patient gender label
  */
-const formatGender = (patient, history) => {
+const formatGender = (patient, history, t) => {
   const gender = patient?.gender || patient?.sex || history?.gender;
   if (!gender) return null;
   const g = String(gender).toLowerCase();
-  if (g === 'male' || g === 'm' || g === '\u0630\u0643\u0631') return 'Male';
-  if (g === 'female' || g === 'f' || g === '\u0623\u0646\u062B\u0649') return 'Female';
+  if (g === 'male' || g === 'm' || g === '\u0630\u0643\u0631') return t('clinical:active_patient.gender_male');
+  if (g === 'female' || g === 'f' || g === '\u0623\u0646\u062B\u0649') return t('clinical:active_patient.gender_female');
   return gender;
 };
 
@@ -66,6 +67,7 @@ export default function ActivePatientCard({
   chronicDiseases = [],
   onOpenHistory,
 }) {
+  const { t } = useTranslation(['clinical', 'common']);
   const patient = activeQueueItem?.patient || patientHistory;
   const patientId = patient?.id;
 
@@ -75,8 +77,8 @@ export default function ActivePatientCard({
   const medicalNumber = patientHistory?.medical_number || patient?.code || patient?.mrn || '';
   const phone = patient?.phone || patientHistory?.phone || '';
   const nationalId = patient?.national_id || patientHistory?.national_id || '';
-  const ageStr = formatAge(patient, patientHistory);
-  const genderStr = formatGender(patient, patientHistory);
+  const ageStr = formatAge(patient, patientHistory, t);
+  const genderStr = formatGender(patient, patientHistory, t);
 
   // Edit patient demographics modal state
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -134,7 +136,6 @@ export default function ActivePatientCard({
   const handleSavePatientProfile = () => {
     if (!patientId || updatePatientMutation.isPending) return;
 
-    // Doctor can update gender, age, blood_group, allergies, surgeries, chronic_diseases (Name & Phone are locked)
     const payload = {
       id: patientId,
       gender: editData.gender,
@@ -150,7 +151,7 @@ export default function ActivePatientCard({
         setIsEditOpen(false);
       },
       onError: (err) => {
-        alert(err?.response?.data?.message || 'Failed to update patient data');
+        alert(err?.response?.data?.message || t('common:errors.general'));
       },
     });
   };
@@ -168,26 +169,26 @@ export default function ActivePatientCard({
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h2 className="text-2xl font-extrabold text-white tracking-tight m-0">
-                    {patient?.name || 'Unknown Patient'}
+                    {patient?.name || t('clinical:active_patient.title')}
                   </h2>
                   {activeQueueItem?.queue_no && (
                     <Badge className="bg-white/20 text-white border-white/30 text-xs font-bold px-2.5 py-0.5">
-                      Ticket #{String(activeQueueItem.queue_no).padStart(2, '0')}
+                      {t('clinical:header.turn_number', { number: String(activeQueueItem.queue_no).padStart(2, '0') })}
                     </Badge>
                   )}
                   {bloodGroup && (
                     <Badge className="bg-red-500/30 text-white border-red-300/40 text-xs font-bold px-2.5 py-0.5">
-                      <Droplets className="h-3 w-3 mr-1" />
+                      <Droplets className="h-3 w-3 me-1" />
                       {bloodGroup}
                     </Badge>
                   )}
                 </div>
                 <p className="text-xs text-clinic-100 mt-1 flex items-center gap-2 font-medium m-0 flex-wrap">
                   <HeartPulse className="h-3.5 w-3.5 animate-pulse text-emerald-300 shrink-0" />
-                  <span>Active Medical Session</span>
+                  <span>{t('clinical:findings.title')}</span>
                   {medicalNumber && (
                     <span className="opacity-90 bg-white/10 px-2 py-0.5 rounded text-[11px] font-mono">
-                      MRN: {medicalNumber}
+                      {t('clinical:active_patient.mrn')}: {medicalNumber}
                     </span>
                   )}
                 </p>
@@ -204,7 +205,7 @@ export default function ActivePatientCard({
                 className="bg-white/20 hover:bg-white/30 border-white/40 text-white font-bold gap-2 text-xs backdrop-blur-md shadow-xs cursor-pointer"
               >
                 <History className="h-4 w-4 text-emerald-300" />
-                <span>السجل الطبي والكشوفات السابقة</span>
+                <span>{t('clinical:active_patient.medical_history')}</span>
               </Button>
 
               {/* Edit Demographics Trigger */}
@@ -215,7 +216,7 @@ export default function ActivePatientCard({
                 className="bg-white/10 hover:bg-white/20 border-white/30 text-white font-bold gap-1.5 text-xs backdrop-blur-md cursor-pointer"
               >
                 <Edit3 className="h-4 w-4" />
-                <span>تعديل الملف الطبي</span>
+                <span>{t('clinical:active_patient.edit_demographics')}</span>
               </Button>
             </div>
           </div>
@@ -228,8 +229,8 @@ export default function ActivePatientCard({
             <div className="flex items-center gap-2 text-slate-700">
               <Calendar className="h-4 w-4 text-clinic-600 shrink-0" />
               <div>
-                <span className="text-[11px] text-slate-500 block">Age:</span>
-                <strong className="font-bold text-slate-900">{ageStr || 'Not specified'}</strong>
+                <span className="text-[11px] text-slate-500 block">{t('clinical:active_patient.age')}:</span>
+                <strong className="font-bold text-slate-900">{ageStr || '-'}</strong>
               </div>
             </div>
 
@@ -237,8 +238,8 @@ export default function ActivePatientCard({
             <div className="flex items-center gap-2 text-slate-700">
               <UserCheck className="h-4 w-4 text-clinic-600 shrink-0" />
               <div>
-                <span className="text-[11px] text-slate-500 block">Gender:</span>
-                <strong className="font-bold text-slate-900">{genderStr || 'Not specified'}</strong>
+                <span className="text-[11px] text-slate-500 block">{t('clinical:active_patient.gender')}:</span>
+                <strong className="font-bold text-slate-900">{genderStr || '-'}</strong>
               </div>
             </div>
 
@@ -246,8 +247,8 @@ export default function ActivePatientCard({
             <div className="flex items-center gap-2 text-slate-700">
               <Phone className="h-4 w-4 text-clinic-600 shrink-0" />
               <div>
-                <span className="text-[11px] text-slate-500 block">Phone:</span>
-                <strong className="font-bold text-slate-900">{phone || 'Not recorded'}</strong>
+                <span className="text-[11px] text-slate-500 block">{t('clinical:active_patient.phone')}:</span>
+                <strong className="font-bold text-slate-900">{phone || '-'}</strong>
               </div>
             </div>
 
@@ -255,9 +256,9 @@ export default function ActivePatientCard({
             <div className="flex items-center gap-2 text-slate-700">
               <CreditCard className="h-4 w-4 text-clinic-600 shrink-0" />
               <div>
-                <span className="text-[11px] text-slate-500 block">National ID / MRN:</span>
+                <span className="text-[11px] text-slate-500 block">{t('clinical:active_patient.mrn')}:</span>
                 <strong className="font-bold text-slate-900 font-mono">
-                  {nationalId || medicalNumber || 'Not recorded'}
+                  {nationalId || medicalNumber || '-'}
                 </strong>
               </div>
             </div>
@@ -268,9 +269,9 @@ export default function ActivePatientCard({
         <CardContent className="p-6 bg-white space-y-4">
           {historyLoading ? (
             <div className="flex items-center justify-center py-6">
-              <Loader2 className="h-5 w-5 text-clinic-600 animate-spin mr-2 shrink-0" />
+              <Loader2 className="h-5 w-5 text-clinic-600 animate-spin me-2 shrink-0" />
               <span className="text-xs text-slate-500 font-medium">
-                Loading patient medical record...
+                {t('common:actions.loading')}
               </span>
             </div>
           ) : (
@@ -281,13 +282,13 @@ export default function ActivePatientCard({
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900 m-0 flex items-center gap-1.5">
                       <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
-                      Chronic Diseases
+                      {t('clinical:active_patient.chronic_diseases')}
                     </h4>
                     <button
                       onClick={handleOpenEdit}
                       className="text-[11px] font-bold text-amber-800 hover:text-amber-950 underline flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit3 className="h-3 w-3" /> Edit List
+                      <Edit3 className="h-3 w-3" /> {t('common:actions.edit')}
                     </button>
                   </div>
                   <div className="flex items-center flex-wrap gap-2">
@@ -310,13 +311,13 @@ export default function ActivePatientCard({
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-red-900 m-0 flex items-center gap-1.5">
                       <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
-                      Known Allergies
+                      {t('clinical:active_patient.allergies')}
                     </h4>
                     <button
                       onClick={handleOpenEdit}
                       className="text-[11px] font-bold text-red-800 hover:text-red-950 underline flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit3 className="h-3 w-3" /> Edit
+                      <Edit3 className="h-3 w-3" /> {t('common:actions.edit')}
                     </button>
                   </div>
                   <p className="text-xs text-red-800 font-medium m-0">
@@ -331,13 +332,13 @@ export default function ActivePatientCard({
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-900 m-0 flex items-center gap-1.5">
                       <Activity className="h-4 w-4 text-indigo-600 shrink-0" />
-                      Past Surgeries
+                      {t('clinical:active_patient.surgeries')}
                     </h4>
                     <button
                       onClick={handleOpenEdit}
                       className="text-[11px] font-bold text-indigo-800 hover:text-indigo-950 underline flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit3 className="h-3 w-3" /> Edit
+                      <Edit3 className="h-3 w-3" /> {t('common:actions.edit')}
                     </button>
                   </div>
                   <p className="text-xs text-indigo-900 font-medium m-0">
@@ -351,13 +352,13 @@ export default function ActivePatientCard({
                 <div className="p-4 rounded-xl border border-emerald-200/80 bg-emerald-50/40 flex items-center justify-between flex-wrap gap-2">
                   <p className="text-xs text-emerald-800 font-medium m-0 flex items-center gap-1.5">
                     <HeartPulse className="h-4 w-4 text-emerald-600 shrink-0" />
-                    No chronic diseases, allergies, or past surgeries recorded.
+                    {t('clinical:active_patient.no_chronic')}
                   </p>
                   <button
                     onClick={handleOpenEdit}
                     className="text-[11px] font-bold text-emerald-800 hover:text-emerald-950 underline cursor-pointer"
                   >
-                    + Add Medical Profile Info
+                    + {t('clinical:active_patient.edit_demographics')}
                   </button>
                 </div>
               )}
@@ -377,7 +378,7 @@ export default function ActivePatientCard({
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-sm m-0 flex items-center gap-2">
                 <Edit3 className="h-4 w-4 text-clinic-600" />
-                Edit Patient Medical Profile
+                {t('clinical:active_patient.edit_modal.title')}
               </h3>
               <button
                 onClick={() => setIsEditOpen(false)}
@@ -392,7 +393,7 @@ export default function ActivePatientCard({
               <div className="p-3 bg-slate-100/90 rounded-xl border border-slate-200 text-slate-700 flex items-center justify-between gap-3">
                 <div>
                   <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                    Patient Name & Phone
+                    {t('clinical:active_patient.edit_modal.name')} &amp; {t('clinical:active_patient.edit_modal.phone')}
                   </span>
                   <strong className="text-slate-900 text-xs font-bold block mt-0.5">
                     {editData.name} — <span className="inline-block">{editData.phone}</span>
@@ -408,7 +409,7 @@ export default function ActivePatientCard({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Gender
+                    {t('clinical:active_patient.gender')}
                   </label>
                   <select
                     value={editData.gender}
@@ -417,14 +418,14 @@ export default function ActivePatientCard({
                     }
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg font-medium focus:ring-2 focus:ring-clinic-500"
                   >
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
+                    <option value="male">{t('clinical:active_patient.gender_male')}</option>
+                    <option value="female">{t('clinical:active_patient.gender_female')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Age (Years)
+                    {t('clinical:active_patient.age')}
                   </label>
                   <input
                     type="number"
@@ -441,7 +442,7 @@ export default function ActivePatientCard({
               {/* Blood Group */}
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Blood Group
+                  {t('clinical:active_patient.blood_group')}
                 </label>
                 <select
                   value={editData.blood_group}
@@ -465,7 +466,7 @@ export default function ActivePatientCard({
               {/* Chronic Diseases Tags Editor */}
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Chronic Diseases (Add / Remove)
+                  {t('clinical:active_patient.chronic_diseases')}
                 </label>
                 <div className="flex items-center gap-2 mb-2">
                   <input
@@ -489,14 +490,14 @@ export default function ActivePatientCard({
                     onClick={handleAddChronicTag}
                     className="gap-1 text-xs shrink-0"
                   >
-                    <Plus className="h-3.5 w-3.5" /> Add
+                    <Plus className="h-3.5 w-3.5" /> {t('common:actions.add')}
                   </Button>
                 </div>
 
                 <div className="flex items-center flex-wrap gap-1.5 min-h-[36px] p-2 bg-slate-50 border rounded-lg">
                   {editData.chronicList.length === 0 ? (
                     <span className="text-slate-400 italic text-[11px]">
-                      No chronic diseases added.
+                      {t('clinical:active_patient.no_chronic')}
                     </span>
                   ) : (
                     editData.chronicList.map((tag, i) => (
@@ -520,7 +521,7 @@ export default function ActivePatientCard({
               {/* Allergies Text */}
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Known Allergies
+                  {t('clinical:active_patient.allergies')}
                 </label>
                 <textarea
                   rows={2}
@@ -536,7 +537,7 @@ export default function ActivePatientCard({
               {/* Surgeries Text */}
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Past Surgeries
+                  {t('clinical:active_patient.surgeries')}
                 </label>
                 <textarea
                   rows={2}
@@ -557,7 +558,7 @@ export default function ActivePatientCard({
                 size="sm"
                 onClick={() => setIsEditOpen(false)}
               >
-                Cancel
+                {t('common:actions.cancel')}
               </Button>
               <Button
                 variant="default"
@@ -571,7 +572,7 @@ export default function ActivePatientCard({
                 ) : (
                   <Save className="h-4 w-4" />
                 )}
-                <span>Save Changes</span>
+                <span>{t('common:actions.save')}</span>
               </Button>
             </div>
           </div>

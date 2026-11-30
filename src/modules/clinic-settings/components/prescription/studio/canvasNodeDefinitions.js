@@ -17,6 +17,7 @@ export const BASE_NODE_METADATA = {
   patient_unified: {
     id: 'patient_unified',
     title: 'Patient Details (Unified Bar)',
+    titleKey: 'settings:prescription.studio.nodes.patient_unified',
     category: 'patient',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -24,6 +25,7 @@ export const BASE_NODE_METADATA = {
   patient_name: {
     id: 'patient_name',
     title: 'Patient Name',
+    titleKey: 'settings:prescription.studio.nodes.patient_name',
     category: 'patient',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -31,6 +33,7 @@ export const BASE_NODE_METADATA = {
   patient_age: {
     id: 'patient_age',
     title: 'Age & Gender',
+    titleKey: 'settings:prescription.studio.nodes.patient_age',
     category: 'patient',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -38,6 +41,7 @@ export const BASE_NODE_METADATA = {
   patient_date: {
     id: 'patient_date',
     title: 'Prescription Date',
+    titleKey: 'settings:prescription.studio.nodes.patient_date',
     category: 'patient',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -45,6 +49,7 @@ export const BASE_NODE_METADATA = {
   patient_rx_code: {
     id: 'patient_rx_code',
     title: 'Serial / Rx Code',
+    titleKey: 'settings:prescription.studio.nodes.patient_rx_code',
     category: 'patient',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -52,6 +57,7 @@ export const BASE_NODE_METADATA = {
   patient_phone: {
     id: 'patient_phone',
     title: 'Patient Phone',
+    titleKey: 'settings:prescription.studio.nodes.patient_phone',
     category: 'patient',
     defaultFontSize: 'sm',
     hasFontSize: true,
@@ -59,6 +65,7 @@ export const BASE_NODE_METADATA = {
   vitals_block: {
     id: 'vitals_block',
     title: 'Vital Signs (Unified Container)',
+    titleKey: 'settings:prescription.studio.nodes.vitals_block',
     category: 'vitals',
     defaultFontSize: 'sm',
     hasFontSize: true,
@@ -168,6 +175,7 @@ export const BASE_NODE_METADATA = {
   diagnosis_block: {
     id: 'diagnosis_block',
     title: 'Clinical Diagnosis',
+    titleKey: 'settings:prescription.studio.nodes.diagnosis_block',
     category: 'clinical',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -175,6 +183,7 @@ export const BASE_NODE_METADATA = {
   refraction_block: {
     id: 'refraction_block',
     title: 'OD/OS Eye Refraction Table',
+    titleKey: 'settings:prescription.studio.nodes.refraction_block',
     category: 'clinical',
     defaultFontSize: 'sm',
     hasFontSize: true,
@@ -183,6 +192,7 @@ export const BASE_NODE_METADATA = {
   medications_block: {
     id: 'medications_block',
     title: 'Medications & Prescriptions (℞)',
+    titleKey: 'settings:prescription.studio.nodes.medications_block',
     category: 'medications',
     defaultFontSize: 'md',
     hasFontSize: true,
@@ -190,6 +200,7 @@ export const BASE_NODE_METADATA = {
   advice_block: {
     id: 'advice_block',
     title: 'Instructions & Follow-Up Date',
+    titleKey: 'settings:prescription.studio.nodes.advice_block',
     category: 'footer',
     defaultFontSize: 'sm',
     hasFontSize: true,
@@ -197,6 +208,7 @@ export const BASE_NODE_METADATA = {
   qr_block: {
     id: 'qr_block',
     title: 'Security QR Verification Code',
+    titleKey: 'settings:prescription.studio.nodes.qr_block',
     category: 'footer',
     defaultFontSize: 'sm',
     hasFontSize: false,
@@ -222,10 +234,14 @@ export function getNodeMetadata(nodeId, vitalsConfig = null) {
 
   // Check if it's a split refraction item
   if (nodeId.startsWith('refr_')) {
-    const fieldName = nodeId.replace('refr_', '').toUpperCase().replace('_', ' ');
+    const fieldName = nodeId.replace('refr_', '').toUpperCase().replace(/_/g, ' ');
     return {
       id: nodeId,
       title: `Eye Refraction: ${fieldName}`,
+      titleKey: 'settings:prescription.studio.nodes.refraction_field',
+      titleParams: { field: fieldName },
+      fieldName,
+      label: fieldName,
       category: 'clinical',
       defaultFontSize: 'sm',
       hasFontSize: true,

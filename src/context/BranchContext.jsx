@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import i18n from '../i18n';
 import { getMeApi, logoutApi } from '../services/authService';
 
 const BranchContext = createContext();
@@ -32,6 +33,11 @@ export const BranchProvider = ({ children }) => {
 
     setBranches(userBranches);
     setUser(userData);
+
+    // 🌐 Sync user locale preference if no local storage preference exists
+    if (!localStorage.getItem('healios_locale') && userData?.locale) {
+      i18n.changeLanguage(userData.locale);
+    }
 
     const storedBranchId = localStorage.getItem('active_branch_id');
     const hasValidStored = userBranches.some(b => b.id === storedBranchId);

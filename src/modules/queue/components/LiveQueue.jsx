@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Users,
   Plus,
@@ -26,16 +27,12 @@ import { billingKeys } from '../../billing/hooks/useBilling';
 
 /**
  * LiveQueue — Receptionist live waiting room queue monitor.
- *
- * Workflow Rules:
- * - "Start Exam" button is removed (examination starts exclusively from inside doctor's room).
- * - Stats counter cards and search bar removed per user preference.
- * - Queue reordering is restricted strictly among waiting patients.
  */
 export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
+  const { t } = useTranslation(['queue', 'common']);
   const { activeBranch } = useBranchContext();
   const branchId = activeBranch?.id;
-  const branchName = activeBranch?.name || 'Selected Branch';
+  const branchName = activeBranch?.name || t('common:branch.main');
 
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
   const { data: branchDoctors = [] } = useBranchDoctorsQuery(branchId);
@@ -54,7 +51,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
 
   const [servicesModalQueueItem, setServicesModalQueueItem] = useState(null);
   const [cancellingItem, setCancellingItem] = useState(null);
-  const [cancelReason, setCancelReason] = useState('انصراف المريض دون كشف');
+  const [cancelReason, setCancelReason] = useState('');
 
   const queue = queueData || [];
 
@@ -81,17 +78,22 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
     reorderQueueMutation.mutate({ orderedIds, branchId });
   };
 
+  const handleStartCancel = (item) => {
+    setCancellingItem(item);
+    setCancelReason(t('queue:live_queue.cancel_modal.default_reason'));
+  };
+
   const handleConfirmCancel = () => {
     if (!cancellingItem) return;
     cancelQueueMutation.mutate(
       {
         id: cancellingItem.id,
-        reason: cancelReason,
+        reason: cancelReason || t('queue:live_queue.cancel_modal.default_reason'),
       },
       {
         onSuccess: () => {
           setCancellingItem(null);
-          setCancelReason('انصراف المريض دون كشف');
+          setCancelReason('');
         },
       }
     );
@@ -101,16 +103,16 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
     switch (status) {
       case 'checked_in':
       case 'waiting':
-        return { label: 'في الانتظار', className: 'bg-blue-50 text-blue-700 border-blue-200' };
+        return { label: t('queue:statuses.waiting'), className: 'bg-blue-50 text-blue-700 border-blue-200' };
       case 'under_examination':
-        return { label: 'مع الطبيب', className: 'bg-amber-50 text-amber-700 border-amber-200' };
+        return { label: t('queue:statuses.under_examination'), className: 'bg-amber-50 text-amber-700 border-amber-200' };
       case 'pending_payment':
-        return { label: 'في انتظار السداد', className: 'bg-purple-50 text-purple-700 border-purple-200' };
+        return { label: t('queue:statuses.pending_payment'), className: 'bg-purple-50 text-purple-700 border-purple-200' };
       case 'completed':
-        return { label: 'مكتمل', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        return { label: t('queue:statuses.completed'), className: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
       case 'cancelled':
       case 'no_show':
-        return { label: 'ملغي / انصراف', className: 'bg-rose-50 text-rose-700 border-rose-200' };
+        return { label: t('queue:statuses.cancelled'), className: 'bg-rose-50 text-rose-700 border-rose-200' };
       default:
         return { label: status, className: 'bg-slate-50 text-slate-700 border-slate-200' };
     }
@@ -126,13 +128,13 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
           </div>
           <div>
             <h3 className="font-bold text-slate-800 text-sm m-0 flex items-center gap-2">
-              صالة الانتظار المباشرة (Live Queue)
+              {t('queue:live_queue.title')}
               {isFetching && (
                 <RefreshCw className="h-3 w-3 text-slate-400 animate-spin" />
               )}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5 m-0 font-medium">
-              المرضى المتواجدون بالعيادة — {branchName}
+              {t('queue:live_queue.subtitle', { branchName })}
             </p>
           </div>
         </div>
@@ -143,7 +145,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
             onChange={(e) => setSelectedDoctorId(e.target.value)}
             className="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 font-semibold focus:outline-none focus:ring-1 focus:ring-clinic-500 cursor-pointer shadow-2xs max-w-[130px] sm:max-w-[180px] truncate"
           >
-            <option value="">جميع الأطباء</option>
+            <option value="">{t('queue:live_queue.all_doctors')}</option>
             {branchDoctors.map((doc) => (
               <option key={doc.id} value={doc.id}>
                 {doc.name}
@@ -153,12 +155,12 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
           <button
             onClick={() => refetch()}
             className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
-            title="تحديث القائمة"
+            title={t('queue:live_queue.refresh')}
           >
             <RefreshCw className="h-4 w-4" />
           </button>
           <Badge variant="success" className="px-2 py-0.5 text-xs font-bold text-emerald-800 bg-emerald-100 shrink-0">
-            {queue.length} بالصالة
+            {t('queue:live_queue.in_hall', { count: queue.length })}
           </Badge>
         </div>
       </div>
@@ -168,19 +170,19 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400">
             <RefreshCw className="h-7 w-7 text-clinic-600 animate-spin mb-3" />
-            <p className="text-xs font-semibold text-slate-600">جارٍ تحميل طابور الانتظار...</p>
+            <p className="text-xs font-semibold text-slate-600">{t('queue:live_queue.loading')}</p>
           </div>
         ) : isError ? (
           <div className="flex flex-col items-center justify-center py-16 text-red-500">
             <AlertCircle className="h-8 w-8 mb-2" />
-            <p className="text-xs font-bold">حدث خطأ أثناء تحميل الطابور</p>
+            <p className="text-xs font-bold">{t('queue:live_queue.error')}</p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => refetch()}
               className="mt-3 text-xs"
             >
-              إعادة المحاولة
+              {t('common:actions.retry')}
             </Button>
           </div>
         ) : queue.length === 0 ? (
@@ -188,9 +190,9 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
             <div className="bg-slate-50 p-4 rounded-full text-slate-400 mb-3 border border-slate-100">
               <Clock className="h-8 w-8" />
             </div>
-            <p className="font-bold text-slate-700 text-sm">صالة الانتظار خالية حالياً</p>
+            <p className="font-bold text-slate-700 text-sm">{t('queue:live_queue.empty_title')}</p>
             <p className="text-xs text-slate-400 mt-1 max-w-[260px]">
-              لا يوجد مرضى بانتظار الكشف للطبيب المحدد حالياً.
+              {t('queue:live_queue.empty_desc')}
             </p>
           </div>
         ) : (
@@ -198,6 +200,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
             const isUnderExam = item.status === 'under_examination';
             const isPendingPayment = item.status === 'pending_payment';
             const isWaiting = item.status === 'checked_in' || item.status === 'waiting';
+
             const badgeConfig = getStatusBadgeConfig(item.status);
 
             const waitingIndex = isWaiting ? waitingItems.findIndex((w) => w.id === item.id) : -1;
@@ -239,7 +242,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                           onClick={() => handleMoveWaiting(item.id, 'up')}
                           disabled={!canMoveUp || reorderQueueMutation.isPending}
                           className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                          title="تقديم الدور"
+                          title={t('queue:live_queue.move_up')}
                         >
                           <ArrowUp className="h-3 w-3" />
                         </button>
@@ -248,7 +251,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                           onClick={() => handleMoveWaiting(item.id, 'down')}
                           disabled={!canMoveDown || reorderQueueMutation.isPending}
                           className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                          title="تأخير الدور"
+                          title={t('queue:live_queue.move_down')}
                         >
                           <ArrowDown className="h-3 w-3" />
                         </button>
@@ -260,7 +263,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <h4 className="font-bold text-slate-900 text-sm truncate m-0 max-w-[180px] sm:max-w-none" title={item.patient?.name}>
-                        {item.patient?.name || 'مريض غير مسجل'}
+                        {item.patient?.name || t('queue:live_queue.unregistered_patient')}
                       </h4>
                       {item.patient?.medical_number && (
                         <span className="text-[10px] font-mono bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.2 rounded font-bold shrink-0">
@@ -302,7 +305,7 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                       </span>
-                      <span>الكشف جاري</span>
+                      <span>{t('queue:live_queue.exam_in_progress')}</span>
                     </div>
                   ) : isPendingPayment ? (
                     <Button
@@ -312,19 +315,19 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                       leftIcon={<Receipt className="h-3.5 w-3.5 text-white shrink-0" />}
                       className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-2xs cursor-pointer h-7"
                     >
-                      <span>تحصيل الفاتورة</span>
+                      <span>{t('queue:live_queue.collect_bill')}</span>
                     </Button>
                   ) : (
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setCancellingItem(item)}
+                      onClick={() => handleStartCancel(item)}
                       disabled={cancelQueueMutation.isPending}
                       leftIcon={<UserX className="h-3.5 w-3.5 text-rose-600 shrink-0" />}
                       className="h-7 px-2 text-xs border border-rose-200 text-rose-700 hover:bg-rose-50 font-medium rounded-lg transition-colors cursor-pointer"
-                      title="انصراف المريض دون كشف"
+                      title={t('queue:live_queue.mark_absent')}
                     >
-                      <span>انصراف</span>
+                      <span>{t('queue:live_queue.mark_absent')}</span>
                     </Button>
                   )}
 
@@ -334,10 +337,10 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                     size="sm"
                     onClick={() => setServicesModalQueueItem(item)}
                     leftIcon={<Plus className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
-                    className="text-xs font-semibold h-7 px-2.5 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 border-emerald-200/80 shadow-2xs whitespace-nowrap cursor-pointer ml-auto"
-                    title="إضافة خدمات أو إجراءات إضافية"
+                    className="text-xs font-semibold h-7 px-2.5 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-800 border-emerald-200/80 shadow-2xs whitespace-nowrap cursor-pointer ms-auto"
+                    title={t('queue:live_queue.services')}
                   >
-                    <span>خدمات</span>
+                    <span>{t('queue:live_queue.services')}</span>
                   </Button>
                 </div>
               </div>
@@ -352,17 +355,21 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
           <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
             <div className="flex items-center gap-2.5 text-rose-600">
               <UserX className="h-5 w-5" />
-              <h4 className="font-bold text-sm text-slate-900 m-0">تأكيد انصراف / إلغاء دور</h4>
+              <h4 className="font-bold text-sm text-slate-900 m-0">
+                {t('queue:live_queue.cancel_modal.title')}
+              </h4>
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed m-0">
-              هل أنت متأكد من إلغاء دور المريض{' '}
-              <strong className="text-slate-900">{cancellingItem.patient?.name}</strong> (رقم الدور #{cancellingItem.queue_no})؟
+              {t('queue:live_queue.cancel_modal.desc', {
+                name: cancellingItem.patient?.name || t('queue:live_queue.unregistered_patient'),
+                queueNo: cancellingItem.queue_no,
+              })}
             </p>
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                سبب الإلغاء:
+                {t('queue:live_queue.cancel_modal.reason_label')}
               </label>
               <input
                 type="text"
@@ -380,17 +387,17 @@ export default function LiveQueue({ onPaymentSuccess, onOpenPayments }) {
                 disabled={cancelQueueMutation.isPending}
                 className="text-xs"
               >
-                تراجع
+                {t('queue:live_queue.cancel_modal.cancel_btn')}
               </Button>
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={handleConfirmCancel}
                 isLoading={cancelQueueMutation.isPending}
-                loadingText="جارٍ الإلغاء..."
+                loadingText={t('queue:live_queue.cancel_modal.cancelling')}
                 className="text-xs font-bold"
               >
-                تأكيد الإلغاء
+                {t('queue:live_queue.cancel_modal.confirm_btn')}
               </Button>
             </div>
           </div>

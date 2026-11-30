@@ -1,0 +1,413 @@
+{
+  "tabs": {
+    "prescription": "Prescription Studio",
+    "vitals": "Vitals Settings",
+    "services": "Services & Pricing",
+    "general": "Clinic Profile"
+  },
+  "layout": {
+    "default_title": "Clinic Settings & Control",
+    "default_desc": "Customize clinic identity, prescription templates & studio, vital signs examination, and services pricing catalog.",
+    "prescription_title": "Prescription Template Studio",
+    "prescription_desc": "Customize clinic identity, header & footer, print margins, and clinical examination layout.",
+    "vitals_title": "Dynamic Vitals Configuration",
+    "vitals_desc": "Enable or disable vital signs, eye refraction cards, and custom clinical measurements.",
+    "services_title": "Services & Pricing Catalog",
+    "services_desc": "Manage medical services list, pricing, and billing codes available in this branch.",
+    "scope_label": "Scope:",
+    "branch_default": "Branch Default Settings (General)",
+    "doctor_settings": "Doctor Settings: {{name}}"
+  },
+  "prescription": {
+    "title": "Prescription Studio & Template Designer",
+    "subtitle": "Customize digital Rx print margins, headers, paper sizes, and fonts",
+    "engine_title": "Prescription Engine & Layout Studio",
+    "engine_desc": "Design standard flow layouts with calibrated margins or drag-and-drop nodes in the Freeform Canvas Studio.",
+    "loading": "Loading prescription template and layout engine...",
+    "test_print": "Test Print",
+    "save_changes": "Save Changes",
+    "paper_size": "Paper Size",
+    "margins": "Print Margins (mm)",
+    "margin_top": "Top Margin",
+    "margin_bottom": "Bottom Margin",
+    "margin_left": "Left Margin",
+    "margin_right": "Right Margin",
+    "header": "Header Settings",
+    "footer": "Footer Settings",
+    "show_header": "Print Clinic Header on Rx",
+    "show_footer": "Print Clinic Footer on Rx",
+    "auto_print": "Auto-trigger print dialog upon examination completion",
+    "font_size": "Prescription Font Size",
+    "save_template": "Save Template Settings",
+    "saving": "Saving Settings...",
+    "save_success": "Prescription template settings saved and updated successfully.",
+    "save_error": "An error occurred while saving settings. Please try again.",
+    "upload_success": "Image uploaded and saved successfully.",
+    "upload_error": "Failed to upload image to server.",
+    "delete_success": "Image deleted successfully.",
+    "delete_error": "Failed to delete image from server.",
+    "validation": {
+      "no_file": "No file selected.",
+      "unsupported_type": "Unsupported file format ({{type}}). Only JPG, PNG, and WebP are allowed.",
+      "max_size": "Image size exceeds the maximum allowed limit ({{max}})."
+    },
+    "layout_modes": {
+      "standard_flow": "Standard Flow & Calibrated Margins",
+      "freeform_canvas": "Freeform Canvas Studio (Interactive Drag & Drop)"
+    },
+    "printing_mode": {
+      "title": "Prescription Printing Mode",
+      "subtitle": "Select how the prescription document is rendered and formatted for physical paper printing."
+    },
+    "modes": {
+      "builtin": {
+        "title": "Digital Built-in Template",
+        "badge": "Standard Integrated Layout",
+        "desc": "The system renders the complete prescription: clinical letterhead, patient information, vital signs, medication table, and footer."
+      },
+      "letterhead": {
+        "title": "Preprinted Letterhead Stationery",
+        "badge": "Offset Clinic Paper",
+        "desc": "Digital header and footer are hidden. The system prints strictly patient demographics, clinical vitals, and medication lines inside physical paper margins."
+      },
+      "custom_image": {
+        "title": "Custom Stationery Image Background",
+        "badge": "Custom Graphic Design",
+        "desc": "Upload your clinic custom letterhead image (PNG / JPG / WebP) to serve as physical stationery background with medications printed above it."
+      }
+    },
+    "specialty_templates": {
+      "title": "Specialty Clinical Templates",
+      "subtitle": "Pre-engineered medical layouts tailored to specific clinical specialties and consultation workflows.",
+      "color_theme": "Primary Header Color Theme:"
+    },
+    "templates": {
+      "egyptian_clinic": {
+        "title": "Standard Clinic Template",
+        "badge": "Standard Clinic Format",
+        "desc": "Clean medical design featuring physician degrees, clinic logo, demographic header bar, and bilingual Rx instructions."
+      },
+      "internal_medicine": {
+        "title": "Internal Medicine & Cardiology",
+        "badge": "Vitals & Chronic Disease",
+        "desc": "Clinical layout featuring prominent vital signs summary (BP, Pulse, RBS, Weight) and structured diagnosis block."
+      },
+      "ophthalmology": {
+        "title": "Ophthalmology & Optical Care",
+        "badge": "Refraction Table Included",
+        "desc": "Includes standard eye examination table with bilateral OD/OS sphere, cylinder, axis, VA, IOP, and pupillary distance."
+      },
+      "pediatrics": {
+        "title": "Pediatrics & Neonatology",
+        "badge": "Pediatric Growth & Dosing",
+        "desc": "Optimized for weight-based dosing (mg/kg) with basic pediatric growth metrics (height, weight, head circumference)."
+      },
+      "dermatology": {
+        "title": "Dermatology & Cosmetology",
+        "badge": "Aesthetic & Topical Care",
+        "desc": "Specialized layout with detailed instructions for topical applications, session intervals, and skincare regimens."
+      }
+    },
+    "standard_flow": {
+      "title": "Standard Flow Layout Structure",
+      "subtitle": "Choose the structural distribution of vital signs, eye refraction, and medications on the sheet.",
+      "column_format": "Prescription Column Format:",
+      "side_by_side": "Side-by-Side (2 Columns)",
+      "side_by_side_desc": "Vitals & Refraction on one side; Medications on the other.",
+      "stacked": "Stacked (1 Column)",
+      "stacked_desc": "Full-width vitals banner above full-width medications list.",
+      "vitals_orientation": "Vitals Display Orientation:",
+      "horizontal": "Horizontal (Flow)",
+      "horizontal_desc": "Inline wrap of active clinic vitals.",
+      "vertical": "Vertical (List)",
+      "vertical_desc": "Stacked rows ideal for multi-vital exams."
+    },
+    "margins_calibrator": {
+      "title": "Interactive Margin Calibrator",
+      "subtitle": "Calibrate print margins in centimeters to avoid overlapping with offset preprinted stationery letterheads.",
+      "show_guides": "Show Margin Guides",
+      "hide_guides": "Hide Margin Guides",
+      "reset_defaults": "Reset Defaults",
+      "paper_standard": "Paper Sheet Standard",
+      "top": "Top Margin (Header Offset):",
+      "bottom": "Bottom Margin (Footer Offset):",
+      "left": "Left Margin:",
+      "right": "Right Margin:",
+      "cm_unit": "cm",
+      "preview_title": "Live Print Simulation ({{size}})",
+      "preview_dims_a4": "A4 210×297 mm",
+      "preview_dims_a5": "A5 148×210 mm",
+      "mode_builtin": "Built-in Template",
+      "mode_letterhead": "Offset Preprinted",
+      "mode_custom": "Custom Stationery",
+      "calibrated_summary": "Calibrated Margins: Top {{top}}cm • Bottom {{bottom}}cm • Left {{left}}cm • Right {{right}}cm"
+    },
+    "paper_sizes": {
+      "a4_label": "A4 Paper (Standard 210 × 297 mm)",
+      "a4_desc": "Standard clinical and hospital prescription size",
+      "a5_label": "A5 Paper (Compact 148 × 210 mm)",
+      "a5_desc": "Half-page pad size for compact clinics"
+    },
+    "clinical_toggles": {
+      "title": "Clinical Content & Print Controls",
+      "subtitle": "Configure clinical sections, backgrounds, refraction cards, and verification elements rendered on the prescription."
+    },
+    "toggles": {
+      "show_diagnosis": {
+        "label": "Clinical Diagnosis Section",
+        "desc": "Display primary and secondary clinical findings below patient information."
+      },
+      "show_vitals": {
+        "label": "Vital Signs Bar",
+        "desc": "Display doctor enabled vitals (BP, Heart Rate, RBS, Weight, Temp) from clinic settings."
+      },
+      "show_refraction": {
+        "label": "OD/OS Eye Refraction Card",
+        "desc": "Include the standard clinical eye examination table when enabled in Ophthalmology/Vitals settings."
+      },
+      "show_borders": {
+        "label": "Section Outline Borders",
+        "desc": "Show outer boxed borders around medications, vitals, and diagnostic sections (disable for clean borderless minimalist look)."
+      },
+      "show_element_backgrounds": {
+        "label": "Solid White Element Backgrounds",
+        "desc": "Fill prescription boxes with solid white background (disable for transparent background over custom stationery)."
+      },
+      "show_qr": {
+        "label": "Security QR Code Verification",
+        "desc": "Print encrypted QR code for electronic prescription authenticity and pharmacy verification."
+      },
+      "show_rx_code": {
+        "label": "Prescription Serial Number (Rx#)",
+        "desc": "Display unique encounter serial code (e.g. RX-2026-0012) for clinical tracking."
+      },
+      "laser_contrast_opt": {
+        "label": "High-Contrast Monochrome Laser Optimization",
+        "desc": "Optimize ink density to pure deep black for crystal-clear readability on all laser printers."
+      },
+      "auto_print": {
+        "label": "Instant Auto-Print Dialog",
+        "desc": "Automatically open browser print dialog upon completing clinical consultation."
+      }
+    },
+    "uploader": {
+      "title": "Custom Stationery Background Image",
+      "subtitle": "Supported formats: JPG, PNG, WebP up to {{max}}. SVG and PDF files are blocked for security.",
+      "delete_confirm": "Permanently delete the current custom prescription stationery image from server?",
+      "upload_error": "Failed to upload image to server.",
+      "delete_error": "Failed to delete image from server.",
+      "active_title": "Stationery Image Active on Server",
+      "active_desc": "This image will serve as the physical background stationery for all clinic prescriptions.",
+      "replace": "Replace Image",
+      "delete": "Delete",
+      "uploading": "Uploading and validating image on server...",
+      "drop_prompt": "Click to upload stationery image or drag and drop here",
+      "drop_hint": "High-resolution PNG, JPG, or WebP sized for A4 or A5 (max {{max}})"
+    },
+    "typography": {
+      "xs": "Extra Small (8pt / 2.8mm)",
+      "sm": "Small (9.5pt / 3.2mm)",
+      "md": "Medium (11pt / 3.8mm)",
+      "lg": "Large (13pt / 4.5mm)",
+      "xl": "Extra Large (16pt / 5.5mm)",
+      "2xl": "Heading (20pt / 7.0mm)",
+      "3xl": "Display (24pt / 8.5mm)"
+    },
+    "studio": {
+      "a4_btn": "A4 (210×297 mm)",
+      "a5_btn": "A5 (148×210 mm)",
+      "snap_label": "Snap: {{value}}",
+      "snap_off": "Off",
+      "snap_tooltip": "Click to cycle snap: Off -> 5mm -> 10mm",
+      "hide_guide": "Hide Guide",
+      "show_guide": "Show Guide",
+      "delete_guide_title": "Delete letterhead guide image",
+      "upload_guide": "Upload Guide",
+      "uploading": "Uploading...",
+      "simulate_print": "Simulate Print",
+      "guide_badge": "Letterhead Guide (Offset Stationery)",
+      "canvas_footer_sheet": "Sheet: {{sheet}}",
+      "canvas_footer_snap": "Magnetic Snap: {{snap}}",
+      "canvas_footer_snap_active": "{{grid}} Grid (Active)",
+      "canvas_footer_snap_off": "Freeform (Off)",
+      "canvas_footer_locked": "1:1 WYSIWYG Locked",
+      "hidden_badge": "(Hidden)",
+      "drag_to_resize": "Drag to resize",
+      "inspector_title": "Element Inspector",
+      "deselect": "Deselect",
+      "empty_inspector": "Click any element on the paper canvas to adjust coordinates, typography, background, and properties.",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "toggle_visibility_title": "Toggle Element Visibility",
+      "label": "Label",
+      "toggle_label_title": "Show or Hide Field Title",
+      "border_on": "Border: On",
+      "border_off": "Border: Off",
+      "toggle_border_title": "Show or Hide Outline Border",
+      "bg_white": "BG: White",
+      "bg_transparent": "BG: Transparent",
+      "toggle_bg_title": "Toggle Solid White vs Transparent Background",
+      "unit": "Unit",
+      "toggle_unit_title": "Show or Hide Medical Unit (mmHg, bpm, °C)",
+      "vitals_orientation": "Vitals Orientation:",
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "refraction_mode": "Refraction Mode:",
+      "refraction_table": "OD/OS Table",
+      "refraction_split": "Split Fields",
+      "typography_scale": "Typography Scale:",
+      "x_pct": "X (Left %)",
+      "y_pct": "Y (Top %)",
+      "width_pct": "Width (%)",
+      "height_pct": "Height (%)",
+      "modes_title": "Layout Grouping Modes",
+      "patient_info_mode": "Patient Information:",
+      "unified_bar": "Unified Bar",
+      "split_fields": "Split Fields",
+      "vitals_mode": "Vital Signs Mode:",
+      "unified_block": "Unified Block",
+      "split_items": "Split Items",
+      "refraction_mode_global": "Eye Refraction Mode:",
+      "elements_bg_global": "Elements Background:",
+      "transparent": "Transparent",
+      "solid_white": "Solid White",
+      "magnetic_snap_grid": "Magnetic Snap Grid:",
+      "letterhead_guide": "Letterhead Guide",
+      "reset_confirm": "Reset all canvas coordinates to factory default?",
+      "reset_factory": "Reset Factory Coordinates",
+      "preview_modal_title": "Print Simulation Preview ({{size}})",
+      "preview_modal_subtitle": "1:1 Exact Physical Replica of Print Document Output",
+      "preview_modal_footer": "Physical layout coordinates and typography are locked to millimeter precision.",
+      "close": "Close",
+      "nodes": {
+        "patient_unified": "Patient Details (Unified Bar)",
+        "patient_name": "Patient Name",
+        "patient_age": "Age & Gender",
+        "patient_date": "Prescription Date",
+        "patient_rx_code": "Serial / Rx Code",
+        "patient_phone": "Patient Phone",
+        "vitals_block": "Vital Signs (Unified Container)",
+        "diagnosis_block": "Clinical Diagnosis",
+        "refraction_block": "OD/OS Eye Refraction Table",
+        "refraction_field": "Eye Refraction: {{field}}",
+        "medications_block": "Medications & Prescriptions (℞)",
+        "advice_block": "Instructions & Follow-Up Date",
+        "qr_block": "Security QR Verification Code"
+      }
+    }
+  },
+  "vitals": {
+    "title": "Vital Signs Configuration",
+    "subtitle": "Enable or disable clinical vital signs tracked during examination",
+    "page_title": "Dynamic Vitals & Specialty Configuration",
+    "page_subtitle": "Select which vital signs appear in the doctor's examination screen and prescription sheet.",
+    "loading": "Loading vital signs configuration...",
+    "restore_default": "Restore Defaults",
+    "save_changes": "Save Changes",
+    "save_success": "Vital signs configuration saved successfully.",
+    "save_error": "Failed to save vital signs configuration.",
+    "bp": "Blood Pressure (BP)",
+    "hr": "Heart Rate (BPM)",
+    "temp": "Temperature (°C)",
+    "weight": "Weight (kg)",
+    "height": "Height (cm)",
+    "spo2": "SpO2 (%)",
+    "rbs": "Random Blood Sugar (RBS)",
+    "rr": "Respiratory Rate (RR)",
+    "eye_refraction": "Eye Refraction Examination Card (Ophthalmology)",
+    "save_vitals": "Save Vitals Configuration",
+    "saving": "Saving Configuration...",
+    "presets_section": {
+      "title": "1-Click Specialty Presets",
+      "subtitle": "Choose your specialty to automatically enable the most suitable vital signs for your clinic:"
+    },
+    "presets": {
+      "internal_medicine": {
+        "name": "Internal Medicine & Cardiology",
+        "desc": "Blood Pressure, Heart Rate, Temperature, Random Blood Sugar, SpO2, Weight, Height"
+      },
+      "pediatrics": {
+        "name": "Pediatrics & Neonatology",
+        "desc": "Weight, Height, Temperature, Head Circumference, SpO2"
+      },
+      "ophthalmology": {
+        "name": "Ophthalmology",
+        "desc": "Eye Refraction Card (OD/OS) & Blood Pressure"
+      },
+      "dermatology": {
+        "name": "Dermatology & Cosmetology",
+        "desc": "Weight, Blood Pressure, Heart Rate"
+      }
+    },
+    "list": {
+      "title": "Active Vital Signs",
+      "add_custom": "Add Custom Vital Sign",
+      "subtitle": "Enable or disable the vital signs you want displayed during examination and on the prescription:",
+      "custom_title": "Custom Vitals:",
+      "unit_prefix": "Unit:",
+      "delete_custom_title": "Delete custom measurement"
+    },
+    "refraction": {
+      "title": "OD / OS Eye Refraction Card",
+      "subtitle": "Enable the Ophthalmology eye examination table (SPH, CYL, AXIS, VA, IOP, PD) in consultation & prescription.",
+      "enabled_banner": "Eye refraction card enabled: a detailed OD/OS table will appear in consultation and on the prescription."
+    },
+    "custom_modal": {
+      "title": "Add Custom Clinic Vital Sign",
+      "name_label": "Vital Sign Name (e.g. Waist Circumference, Cholesterol):",
+      "name_placeholder": "e.g. Head Circumference",
+      "name_required": "Please enter the vital sign name.",
+      "unit_label": "Measurement Unit:",
+      "unit_placeholder": "e.g. cm or mg/dL",
+      "sample_label": "Sample Value:",
+      "sample_placeholder": "e.g. 35",
+      "cancel": "Cancel",
+      "submit": "Add Vital Sign"
+    }
+  },
+  "services": {
+    "title": "Clinic Services & Procedures Catalog",
+    "subtitle": "Manage billable clinical services, consultation fees, and procedures",
+    "loading": "Loading clinic services and pricing catalog...",
+    "page_title": "Clinic Services & Pricing",
+    "total_registered": "Total registered services in branch:",
+    "service_unit_count": "{{count}} services",
+    "readonly_title": "View-Only Mode:",
+    "readonly_desc": "Editing prices and adding clinic services is exclusively available to the Clinic Owner.",
+    "search_placeholder": "Search by service name or code...",
+    "add_service": "Add New Service",
+    "service_code": "Service Code",
+    "service_name": "Service Name",
+    "service_price": "Price (EGP)",
+    "actions_col": "Actions",
+    "category": "Category",
+    "save_service": "Save Service",
+    "update_price": "Update Price",
+    "edit_service": "Edit Service & Pricing",
+    "edit_tooltip": "Edit price & details",
+    "delete_service": "Delete Service",
+    "no_services": "No services defined in this branch catalog yet.",
+    "no_matching_services": "No services match your search.",
+    "delete_confirm": "Are you sure you want to delete this medical service?",
+    "create_success": "Medical service and pricing added successfully.",
+    "create_error": "Failed to create medical service.",
+    "update_success": "Service details and pricing updated successfully.",
+    "update_error": "Failed to update service.",
+    "delete_success": "Medical service deleted successfully.",
+    "delete_error": "Failed to delete service.",
+    "modal": {
+      "add_title": "Add New Medical Service",
+      "edit_title": "Edit Medical Service & Pricing",
+      "name_label": "Medical Service Name",
+      "name_placeholder": "e.g. Clinic Consultation, ECG, Abdominal Ultrasound...",
+      "code_label": "Service Code (Optional)",
+      "code_placeholder": "e.g. SRV-01",
+      "price_label": "Price (EGP)",
+      "cancel": "Cancel",
+      "name_required": "Medical service name is required.",
+      "price_invalid": "Please enter a valid price (0 or greater).",
+      "price_max": "Price cannot exceed {{max}} EGP.",
+      "save_failed": "Failed to save service."
+    }
+  }
+}

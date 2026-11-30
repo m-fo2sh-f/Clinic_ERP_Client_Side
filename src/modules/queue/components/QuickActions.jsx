@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PlusCircle, Calendar, UserCheck, Clock, UserPlus } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 import dayjs from 'dayjs';
@@ -8,6 +9,7 @@ import { useCreateAppointmentMutation } from '../../appointments/hooks/useAppoin
 import { useWalkInMutation } from '../hooks/useQueue';
 
 export default function QuickActions({ stats = { total: 0, checkedIn: 0, remaining: 0 }, _patients = [] }) {
+  const { t } = useTranslation(['queue', 'common']);
   const { selectedBranchId, activeBranch } = useBranchContext();
   const branchId = selectedBranchId || activeBranch?.id;
 
@@ -92,7 +94,9 @@ export default function QuickActions({ stats = { total: 0, checkedIn: 0, remaini
     <div className="space-y-6">
       {/* Action Triggers */}
       <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm space-y-3">
-        <h3 className="text-sm font-semibold text-slate-800 mb-2">Clinic Control Desk</h3>
+        <h3 className="text-sm font-semibold text-slate-800 mb-2">
+          {t('queue:quick_actions.control_desk')}
+        </h3>
         <div className="flex flex-col sm:flex-row xl:flex-col gap-3">
           <Button
             variant="default"
@@ -100,7 +104,7 @@ export default function QuickActions({ stats = { total: 0, checkedIn: 0, remaini
             className="w-full flex items-center justify-center gap-2 text-xs py-3 font-semibold transition-all hover:shadow-md cursor-pointer"
           >
             <PlusCircle className="h-4 w-4 shrink-0" />
-            <span>New Appointment Book</span>
+            <span>{t('queue:quick_actions.new_booking')}</span>
           </Button>
 
           <Button
@@ -109,7 +113,7 @@ export default function QuickActions({ stats = { total: 0, checkedIn: 0, remaini
             className="w-full flex items-center justify-center gap-2 text-xs py-3 font-semibold border-emerald-300 text-emerald-700 bg-emerald-50/50 hover:bg-emerald-100 transition-all cursor-pointer"
           >
             <UserPlus className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>Direct Walk-In Check-In</span>
+            <span>{t('queue:quick_actions.direct_walkin')}</span>
           </Button>
         </div>
       </div>
@@ -118,41 +122,47 @@ export default function QuickActions({ stats = { total: 0, checkedIn: 0, remaini
       <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-4">
         {/* Total Appts Card */}
         <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-clinic-300 transition-all">
-          <div className="absolute top-0 right-0 p-3 bg-clinic-50 rounded-bl-xl text-clinic-600 transition-colors group-hover:bg-clinic-100">
+          <div className="absolute top-0 end-0 p-3 bg-clinic-50 rounded-bs-xl text-clinic-600 transition-colors group-hover:bg-clinic-100">
             <Calendar className="h-5 w-5" />
           </div>
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Bookings Today</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            {t('queue:quick_actions.total_bookings')}
+          </p>
           <p className="text-3xl font-bold text-slate-900 mt-2">{stats.total}</p>
           <div className="flex items-center gap-1.5 mt-3 text-xs text-slate-550 font-medium">
-            <span>Overall scheduled patients today</span>
+            <span>{t('queue:quick_actions.total_desc')}</span>
           </div>
         </div>
 
         {/* Checked-In Card */}
         <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-emerald-300 transition-all">
-          <div className="absolute top-0 right-0 p-3 bg-emerald-50 rounded-bl-xl text-emerald-600 transition-colors group-hover:bg-emerald-100">
+          <div className="absolute top-0 end-0 p-3 bg-emerald-50 rounded-bs-xl text-emerald-600 transition-colors group-hover:bg-emerald-100">
             <UserCheck className="h-5 w-5" />
           </div>
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Physically Checked-In</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            {t('queue:quick_actions.physically_checked_in')}
+          </p>
           <p className="text-3xl font-bold text-slate-900 mt-2">{stats.checkedIn}</p>
           <div className="flex items-center gap-1.5 mt-3 text-xs text-emerald-600 font-semibold bg-emerald-50 px-2 py-0.5 rounded w-fit">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span>Live in waiting room</span>
+            <span>{t('queue:quick_actions.checked_in_desc')}</span>
           </div>
         </div>
 
         {/* Remaining Card */}
         <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm relative overflow-hidden group hover:border-amber-300 transition-all">
-          <div className="absolute top-0 right-0 p-3 bg-amber-50 rounded-bl-xl text-amber-600 transition-colors group-hover:bg-amber-100">
+          <div className="absolute top-0 end-0 p-3 bg-amber-50 rounded-bs-xl text-amber-600 transition-colors group-hover:bg-amber-100">
             <Clock className="h-5 w-5" />
           </div>
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Remaining Arrivals</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            {t('queue:quick_actions.remaining_arrivals')}
+          </p>
           <p className="text-3xl font-bold text-slate-900 mt-2">{stats.remaining}</p>
           <div className="flex items-center gap-1.5 mt-3 text-xs text-slate-550 font-medium">
-            <span>Awaiting check-in action</span>
+            <span>{t('queue:quick_actions.remaining_desc')}</span>
           </div>
         </div>
       </div>

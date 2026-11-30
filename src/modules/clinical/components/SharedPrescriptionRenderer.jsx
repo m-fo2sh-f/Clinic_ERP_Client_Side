@@ -9,18 +9,29 @@ import {
 import { getFontSizeMm, getNodeMetadata } from '../../clinic-settings/components/prescription/studio/canvasNodeDefinitions';
 import DraggableCanvasNode from '../../clinic-settings/components/prescription/studio/DraggableCanvasNode';
 import { SAMPLE_PRESCRIPTION_DATA } from '../templates/samplePrescriptionData';
+import {
+  isClinicRefractionEnabled,
+  isRefractionSplitMode,
+  shouldShowElementBackground,
+  resolveActiveVisionData,
+  resolveVitalValue,
+  resolveActiveVitalsList,
+  getMergedSplitRefractionItems,
+  getSplitRefractionFieldValue,
+} from '../utils/prescriptionRendererHelpers';
 
 /**
  * SharedPrescriptionRenderer — The single pure DRY renderer for:
  * 1. Freeform Studio & Standard Flow Canvas Preview.
  * 2. Test Print Modal in Clinic Settings.
  * 3. Live Physical Consultation Laser Printing in Doctor Dashboard.
- * 
+ *
  * Strict Zero-Drift WYSIWYG Architecture:
  * - Always draws the physical paper at true millimeter dimensions (210mm x 297mm for A4).
  * - Enforces locked LTR parent geometry to eliminate right-shift coordinates drift.
- * - Dynamic vitals strictly synchronized with doctor's database configuration.
- * - Standard B&W Eye Refraction Table (OD/OS) with Sphere, Cylinder, Axis, VA, IOP, PD, Add.
+ * - Dynamic vitals & refraction visibility strictly synchronized with clinic vitals configuration.
+ * - Elements default to transparent background so custom stationery/letterheads show through,
+ *   with optional solid white background per element (Freeform) or globally (Standard Flow).
  */
 const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRenderer(
   {
@@ -52,18 +63,23 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
   const layoutMode = settings?.layout_mode || 'standard_flow';
   const isFreeform = layoutMode === 'freeform_canvas';
   const mode = settings?.mode || 'builtin';
+  const allowFallback = Boolean(isPreview || isStudio);
 
-  // Merge clinical data with fallback sample data for preview
+  // Merge clinical data with sample fallback strictly for previews/studio
   const s = SAMPLE_PRESCRIPTION_DATA;
-  const activePatient = patient || s.patient;
-  const activeDoctor = doctor || s.doctor;
-  const activeEncounter = encounter || s.encounter;
-  const activeVitals = vitals || s.vitals;
-  const activeDiagnoses = diagnoses && diagnoses.length > 0 ? diagnoses : s.diagnoses;
-  const activeMedications = medications && medications.length > 0 ? medications : s.medications;
-  const activeAdvice = advice !== null && advice !== undefined ? advice : s.advice;
-  const activeFollowUp = followUpDate !== null && followUpDate !== undefined ? followUpDate : s.followUpDate;
-  const activeVisionData = visionData?.od ? visionData : (activeVitals?.refraction?.od ? activeVitals.refraction : s.visionData);
+  const activePatient = patient || (allowFallback ? s.patient : {});
+  const activeDoctor = doctor || (allowFallback ? s.doctor : {});
+  const activeEncounter = encounter || (allowFallback ? s.encounter : {});
+  const activeVitals = vitals || (allowFallback ? s.vitals : {});
+  const activeDiagnoses = Array.isArray(diagnoses)
+    ? (diagnoses.length > 0 ? diagnoses : (allowFallback ? s.diagnoses : []))
+    : (allowFallback ? s.diagnoses : []);
+  const activeMedications = Array.isArray(medications)
+    ? (medications.length > 0 ? medications : (allowFallback ? s.medications : []))
+    : (allowFallback ? s.medications : []);
+  const activeAdvice = advice !== null && advice !== undefined ? advice : (allowFallback ? s.advice : '');
+  const activeFollowUp = followUpDate !== null && followUpDate !== undefined ? followUpDate : (allowFallback ? s.followUpDate : '');
+  const activeVisionData = resolveActiveVisionData(visionData, activeVitals, s.visionData, allowFallback);
 
   // Background and Letterhead guide URLs
   const bgUrl =
@@ -92,98 +108,37 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
   const freeform = settings?.freeform_layout || DEFAULT_FREEFORM_LAYOUT;
   const pageLayout = freeform[paperSize] || DEFAULT_FREEFORM_LAYOUT[paperSize] || DEFAULT_FREEFORM_LAYOUT.A4;
 
-  // Resolve active vitals items from doctor database configuration
-  const resolveActiveVitalsList = () => {
-    const defaultEnabled = vitalsConfig?.enabled_keys || ['blood_pressure', 'heart_rate', 'temperature', 'blood_glucose', 'weight', 'height', 'oxygen_saturation'];
-    const customList = Array.isArray(vitalsConfig?.custom_vitals) ? vitalsConfig.custom_vitals : [];
-
-    const items = [];
-
-    // Helper to extract value from vitals object
-    const getVal = (k) => {
-      if (!activeVitals) return '';
-      if (k === 'blood_pressure') return activeVitals.blood_pressure || activeVitals.bloodPressure || (activeVitals.bp_systolic && `${activeVitals.bp_systolic}/${activeVitals.bp_diastolic}`) || (isPreview || isStudio ? s.vitals.blood_pressure : '');
-      if (k === 'heart_rate' || k === 'pulse') return activeVitals.heart_rate || activeVitals.heartRate || activeVitals.pulse || (isPreview || isStudio ? s.vitals.heart_rate : '');
-      if (k === 'temperature' || k === 'temp') return activeVitals.temperature || activeVitals.temp || (isPreview || isStudio ? s.vitals.temperature : '');
-      if (k === 'blood_sugar' || k === 'blood_glucose' || k === 'rbs') return activeVitals.blood_sugar || activeVitals.blood_glucose || activeVitals.randomBloodSugar || (isPreview || isStudio ? s.vitals.blood_sugar : '');
-      if (k === 'respiratory_rate' || k === 'rr') return activeVitals.respiratory_rate || activeVitals.respiratoryRate || activeVitals.rr || (isPreview || isStudio ? '16' : '');
-      if (k === 'oxygen_saturation' || k === 'spo2') return activeVitals.oxygen_saturation || activeVitals.spo2 || (isPreview || isStudio ? s.vitals.spo2 : '');
-      if (k === 'weight') return activeVitals.weight || (isPreview || isStudio ? s.vitals.weight : '');
-      if (k === 'height') return activeVitals.height || (isPreview || isStudio ? s.vitals.height : '');
-      return activeVitals[k] || (isPreview || isStudio ? 'Normal' : '');
-    };
-
-    const defaultMeta = {
-      blood_pressure: { label: 'BP', unit: 'mmHg' },
-      heart_rate: { label: 'Pulse', unit: 'bpm' },
-      temperature: { label: 'Temp', unit: '°C' },
-      respiratory_rate: { label: 'RR', unit: 'bpm' },
-      oxygen_saturation: { label: 'SpO2', unit: '%' },
-      spo2: { label: 'SpO2', unit: '%' },
-      blood_glucose: { label: 'RBS', unit: 'mg/dL' },
-      blood_sugar: { label: 'RBS', unit: 'mg/dL' },
-      weight: { label: 'Weight', unit: 'kg' },
-      height: { label: 'Height', unit: 'cm' },
-    };
-
-    // Filter out eye refraction keys from general vitals
-    const eyeKeys = ['intraocular_pressure', 'visual_acuity', 'iop', 'va', 'refraction', 'sph', 'cyl', 'axis'];
-
-    defaultEnabled
-      .filter((key) => !eyeKeys.includes(key.toLowerCase()))
-      .forEach((key) => {
-        const meta = defaultMeta[key] || { label: key.replace(/_/g, ' ').toUpperCase(), unit: '' };
-        const val = getVal(key);
-        if (val) {
-          items.push({ key, label: meta.label, val, unit: meta.unit });
-        }
-      });
-
-    customList
-      .filter((cv) => !eyeKeys.includes(cv.key.toLowerCase()))
-      .forEach((cv) => {
-        const val = activeVitals[cv.key] || (isPreview || isStudio ? (cv.default_value || 'Normal') : '');
-        if (val) {
-          items.push({
-            key: cv.key,
-            label: cv.label_en || cv.label || cv.key,
-            val,
-            unit: cv.unit || '',
-          });
-        }
-      });
-
-    return items;
-  };
-
-  const activeVitalsList = resolveActiveVitalsList();
-  const isRefractionEnabled = Boolean(
-    settings?.show_refraction !== false &&
-    (vitalsConfig?.refraction_card_enabled !== false || vitalsConfig?.enable_refraction)
-  );
+  const activeVitalsList = resolveActiveVitalsList(vitalsConfig, activeVitals, s.vitals, allowFallback);
+  const isRefractionEnabled = isClinicRefractionEnabled(vitalsConfig, settings);
+  const refractionSplitActive = isRefractionSplitMode(pageLayout);
+  const splitRefractionItems = getMergedSplitRefractionItems(pageLayout, paperSize, DEFAULT_FREEFORM_LAYOUT);
 
   // Standard flow Margins & Styling
   const margins = settings?.margins || { top_cm: 4.5, bottom_cm: 3.0, left_cm: 1.5, right_cm: 1.5 };
   const standardLayout = settings?.standard_flow_layout || STANDARD_FLOW_LAYOUTS.SIDE_BY_SIDE;
   const standardFontSize = getFontSizeMm(settings?.font_size || 'md');
   const showBorders = settings?.show_borders !== false;
+  const standardShowBg = Boolean(settings?.show_element_backgrounds);
 
-  // Render Eye Refraction Table in Clean Standard B&W
-  const renderEyeRefractionTable = (nodeFontSize = 'sm', showBorder = true) => {
+  // Render Eye Refraction Table in Clean Standard B&W (transparent by default)
+  const renderEyeRefractionTable = (nodeFontSize = 'sm', showBorder = true, showBg = false) => {
     const fontSize = getFontSizeMm(nodeFontSize);
     const od = activeVisionData?.od || {};
     const os = activeVisionData?.os || {};
     const pd = activeVisionData?.pd || '';
+    const containerBg = showBg ? 'bg-white' : 'bg-transparent';
+    const headerBg = showBg ? 'bg-slate-100' : 'bg-transparent';
+    const cellBg = showBg ? 'bg-slate-50' : 'bg-transparent';
 
     return (
-      <div className={`w-full ${showBorder ? 'border border-black' : ''} bg-white select-none box-border`} style={{ fontSize }}>
-        <div className={`flex items-center justify-between px-2 py-0.5 ${showBorder ? 'border-b border-black' : 'border-b border-slate-200'} bg-slate-100 font-bold text-[0.85em]`}>
+      <div className={`w-full ${showBorder ? 'border border-black' : ''} ${containerBg} select-none box-border`} style={{ fontSize }}>
+        <div className={`flex items-center justify-between px-2 py-0.5 ${showBorder ? 'border-b border-black' : 'border-b border-slate-200'} ${headerBg} font-bold text-[0.85em]`}>
           <span>EYE REFRACTION &amp; VISION (OD / OS)</span>
           {pd && <span>PD: <strong className="font-mono">{pd}</strong></span>}
         </div>
-        <table className="w-full border-collapse text-center">
+        <table className="w-full border-collapse text-center bg-transparent">
           <thead>
-            <tr className={`border-b ${showBorder ? 'border-black' : 'border-slate-300'} text-[0.8em] font-bold bg-slate-50`}>
+            <tr className={`border-b ${showBorder ? 'border-black' : 'border-slate-300'} text-[0.8em] font-bold ${cellBg}`}>
               <th className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 px-1 w-[12%]`}>Eye</th>
               <th className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 px-1 w-[14%]`}>SPH</th>
               <th className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 px-1 w-[14%]`}>CYL</th>
@@ -195,7 +150,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
           </thead>
           <tbody className="font-mono font-semibold">
             <tr className={`border-b ${showBorder ? 'border-black' : 'border-slate-200'}`}>
-              <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 font-bold font-sans bg-slate-50`}>OD (R)</td>
+              <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 font-bold font-sans ${cellBg}`}>OD (R)</td>
               <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5`}>{od.sph || '-'}</td>
               <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5`}>{od.cyl || '-'}</td>
               <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5`}>{od.axis ? `${od.axis}°` : '-'}</td>
@@ -204,7 +159,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
               <td className="py-0.5">{od.add || '-'}</td>
             </tr>
             <tr>
-              <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 font-bold font-sans bg-slate-50`}>OS (L)</td>
+              <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5 font-bold font-sans ${cellBg}`}>OS (L)</td>
               <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5`}>{os.sph || '-'}</td>
               <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5`}>{os.cyl || '-'}</td>
               <td className={`border-r ${showBorder ? 'border-black' : 'border-slate-200'} py-0.5`}>{os.axis ? `${os.axis}°` : '-'}</td>
@@ -219,32 +174,38 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
   };
 
   // Render Vitals block according to direction (horizontal vs vertical)
-  const renderVitalsBlock = (node) => {
+  const renderVitalsBlock = (node, fillHeight = true) => {
     const fontSize = getFontSizeMm(node?.font_size || 'sm');
     const direction = node?.vitals_direction || settings?.vitals_direction || VITALS_DIRECTIONS.HORIZONTAL;
     const showLabel = node?.show_label !== false;
     const showUnit = node?.show_unit !== false;
     const showBorder = node?.show_border !== false;
+    const showBg = shouldShowElementBackground(node, settings);
 
     return (
       <div
-        className={`w-full h-full p-1 ${showBorder ? 'border border-slate-300 rounded-sm' : ''} bg-white overflow-hidden flex flex-col justify-center`}
+        className={`w-full ${fillHeight ? 'h-full overflow-hidden' : 'shrink-0'} p-1.5 ${showBorder ? 'border border-slate-300 rounded-sm' : ''} ${showBg ? 'bg-white' : 'bg-transparent'} flex flex-col justify-start`}
         style={{ fontSize }}
       >
         {showLabel && (
-          <div className={`font-bold text-[0.8em] text-slate-700 uppercase tracking-wider mb-0.5 ${showBorder ? 'border-b border-slate-200' : ''} pb-0.5`}>
+          <div className={`font-bold text-[0.8em] text-slate-700 uppercase tracking-wider mb-0.5 ${showBorder ? 'border-b border-slate-200' : ''} pb-0.5 shrink-0`}>
             Vital Signs
           </div>
         )}
         <div
-          className={`w-full overflow-hidden ${
-            direction === 'vertical'
-              ? 'flex flex-col gap-1 items-start'
-              : 'flex flex-wrap items-center justify-start gap-x-3 gap-y-1'
+          className={`w-full ${fillHeight ? 'overflow-hidden' : ''} ${
+            direction === VITALS_DIRECTIONS.VERTICAL
+              ? 'flex flex-col gap-0.5 items-start'
+              : 'flex flex-wrap items-center justify-start gap-x-2.5 gap-y-0.5'
           }`}
         >
           {activeVitalsList.map((item) => (
-            <div key={item.key} className="flex items-center gap-1 font-mono text-[0.9em] whitespace-nowrap">
+            <div
+              key={item.key}
+              className={`flex items-center gap-1 font-mono text-[0.9em] whitespace-nowrap ${
+                direction === VITALS_DIRECTIONS.VERTICAL ? 'w-full' : ''
+              }`}
+            >
               <span className="font-bold text-slate-800">{item.label}:</span>
               <span className="text-black font-semibold">{item.val}</span>
               {showUnit && item.unit && <span className="text-[0.8em] text-slate-500 font-sans">{item.unit}</span>}
@@ -260,17 +221,19 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
     const fontSize = getFontSizeMm(node?.font_size || 'md');
     const showLabel = node?.show_label !== false;
     const showBorder = node?.show_border !== false;
+    const showBg = shouldShowElementBackground(node, settings);
+    const bgClass = showBg ? 'bg-white' : 'bg-transparent';
 
     switch (key) {
       case 'patient_unified': {
-        const patientName = activePatient?.name || activePatient?.full_name || s.patient.name;
-        const patientAge = activePatient?.age || s.patient.age;
+        const patientName = activePatient?.name || activePatient?.full_name || '';
+        const patientAge = activePatient?.age || '';
         const rxDate = activeEncounter?.date || activeEncounter?.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10);
-        const rxCode = activeEncounter?.prescription_code || activeEncounter?.serial_no || s.encounter.serial_no;
+        const rxCode = activeEncounter?.prescription_code || activeEncounter?.serial_no || '';
 
         return (
           <div
-            className={`w-full h-full flex items-center justify-between ${showBorder ? 'border-b border-black' : ''} pb-1 px-1 bg-white select-none`}
+            className={`w-full h-full flex items-center justify-between ${showBorder ? 'border-b border-black' : ''} pb-1 px-1 ${bgClass} select-none`}
             style={{ fontSize }}
           >
             <div>{showLabel && <span className="font-bold text-slate-600">Patient: </span>}<strong>{patientName}</strong></div>
@@ -283,7 +246,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'patient_name':
         return (
-          <div className="w-full h-full flex items-center px-1 font-semibold select-none" style={{ fontSize }}>
+          <div className={`w-full h-full flex items-center px-1 font-semibold ${showBorder ? 'border border-slate-300 rounded-xs' : ''} ${bgClass} select-none`} style={{ fontSize }}>
             {showLabel && <span className="font-bold text-slate-600 mr-1.5">Patient:</span>}
             <span>{activePatient?.name || activePatient?.full_name}</span>
           </div>
@@ -291,7 +254,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'patient_age':
         return (
-          <div className="w-full h-full flex items-center px-1 select-none" style={{ fontSize }}>
+          <div className={`w-full h-full flex items-center px-1 ${showBorder ? 'border border-slate-300 rounded-xs' : ''} ${bgClass} select-none`} style={{ fontSize }}>
             {showLabel && <span className="font-bold text-slate-600 mr-1.5">Age:</span>}
             <span>{activePatient?.age}</span>
           </div>
@@ -299,7 +262,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'patient_date':
         return (
-          <div className="w-full h-full flex items-center px-1 font-mono select-none" style={{ fontSize }}>
+          <div className={`w-full h-full flex items-center px-1 font-mono ${showBorder ? 'border border-slate-300 rounded-xs' : ''} ${bgClass} select-none`} style={{ fontSize }}>
             {showLabel && <span className="font-bold text-slate-600 font-sans mr-1.5">Date:</span>}
             <span>{activeEncounter?.date || activeEncounter?.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10)}</span>
           </div>
@@ -307,7 +270,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'patient_rx_code':
         return (
-          <div className="w-full h-full flex items-center px-1 font-mono font-bold select-none" style={{ fontSize }}>
+          <div className={`w-full h-full flex items-center px-1 font-mono font-bold ${showBorder ? 'border border-slate-300 rounded-xs' : ''} ${bgClass} select-none`} style={{ fontSize }}>
             {showLabel && <span className="font-bold text-slate-600 font-sans mr-1.5">Rx:</span>}
             <span>{activeEncounter?.prescription_code || activeEncounter?.serial_no}</span>
           </div>
@@ -315,25 +278,25 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'patient_phone':
         return (
-          <div className="w-full h-full flex items-center px-1 font-mono select-none" style={{ fontSize }}>
+          <div className={`w-full h-full flex items-center px-1 font-mono ${showBorder ? 'border border-slate-300 rounded-xs' : ''} ${bgClass} select-none`} style={{ fontSize }}>
             {showLabel && <span className="font-bold text-slate-600 font-sans mr-1.5">Tel:</span>}
             <span>{activePatient?.phone}</span>
           </div>
         );
 
       case 'vitals_block':
-        return renderVitalsBlock(node);
+        return renderVitalsBlock(node, true);
 
       case 'refraction_block':
-        return renderEyeRefractionTable(node?.font_size || 'sm', showBorder);
+        return renderEyeRefractionTable(node?.font_size || 'sm', showBorder, showBg);
 
       case 'diagnosis_block': {
         const diagText = Array.isArray(activeDiagnoses)
-          ? activeDiagnoses.map((d) => (typeof d === 'string' ? d : d.name || d.description || '')).join(' • ')
+          ? activeDiagnoses.map((d) => (typeof d === 'string' ? d : d.name || d.description || '')).filter(Boolean).join(' • ')
           : activeDiagnoses;
 
         return (
-          <div className={`w-full h-full flex flex-col justify-center px-1.5 ${showBorder ? 'border-l-2 border-black pl-2' : 'pl-1'} select-none`} style={{ fontSize }}>
+          <div className={`w-full h-full flex flex-col justify-center px-1.5 ${showBorder ? 'border-l-2 border-black pl-2' : 'pl-1'} ${bgClass} select-none`} style={{ fontSize }}>
             {showLabel && <div className="text-[0.75em] font-bold text-slate-600 uppercase">Diagnosis</div>}
             <div className="font-bold text-slate-900">{diagText}</div>
           </div>
@@ -342,7 +305,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'medications_block':
         return (
-          <div className={`w-full h-full p-2 ${showBorder ? 'border border-black/30 rounded-sm' : ''} bg-white overflow-hidden flex flex-col select-none`} style={{ fontSize }}>
+          <div className={`w-full h-full p-2 ${showBorder ? 'border border-black/30 rounded-sm' : ''} ${bgClass} overflow-hidden flex flex-col select-none`} style={{ fontSize }}>
             <div className="flex items-center gap-2 pb-1 mb-1 border-b border-black">
               <span className="text-[1.4em] font-serif font-black">℞</span>
               {showLabel && <span className="font-bold text-[0.85em] tracking-wide uppercase">Medications &amp; Directions</span>}
@@ -354,7 +317,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
                     {idx + 1}. {m.name || m.drug_name}
                   </div>
                   <div className="text-[0.85em] text-slate-800 pr-3 font-sans text-right" dir="rtl">
-                    {m.dosage || m.dose || m.instructions || 'قرص بعد الأكل'}
+                    {m.dosage || m.dose || m.instructions || ''}
                   </div>
                 </div>
               ))}
@@ -364,7 +327,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
 
       case 'advice_block':
         return (
-          <div className={`w-full h-full p-1.5 ${showBorder ? 'border border-slate-300 rounded-sm' : ''} bg-white overflow-hidden flex flex-col justify-center select-none`} style={{ fontSize }}>
+          <div className={`w-full h-full p-1.5 ${showBorder ? 'border border-slate-300 rounded-sm' : ''} ${bgClass} overflow-hidden flex flex-col justify-center select-none`} style={{ fontSize }}>
             {showLabel && <div className="text-[0.75em] font-bold text-slate-600 uppercase mb-0.5">Instructions &amp; Follow-Up</div>}
             <div className="text-[0.85em] leading-tight text-slate-800 line-clamp-2">{activeAdvice}</div>
             {activeFollowUp && <div className="text-[0.8em] font-bold mt-1 text-slate-900">Next Visit: {activeFollowUp}</div>}
@@ -374,34 +337,21 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
       case 'qr_block': {
         const qrUrl = `https://verify.clinic/rx/${activeEncounter?.prescription_code || 'DEMO'}`;
         return (
-          <div className={`w-full h-full flex flex-col items-center justify-center p-1 text-center bg-white ${showBorder ? 'border border-slate-200' : ''} select-none`}>
-            <VectorQrCode value={qrUrl} size={42} color="#000000" />
+          <div className={`w-full h-full flex flex-col items-center justify-center p-1 text-center ${bgClass} ${showBorder ? 'border border-slate-200' : ''} select-none`}>
+            <VectorQrCode value={qrUrl} size={42} color="#000000" bgColor={showBg ? '#ffffff' : 'transparent'} />
             <span className="text-[7px] font-mono font-bold mt-0.5 text-black">VERIFIED</span>
           </div>
         );
       }
 
       default: {
-        // Check if split refraction item
+        // Split eye refraction item
         if (key.startsWith('refr_')) {
-          const od = activeVisionData?.od || {};
-          const os = activeVisionData?.os || {};
-          const pd = activeVisionData?.pd || '';
-          let val = '-';
-          if (key === 'refr_od_sph') val = od.sph || '-';
-          else if (key === 'refr_od_cyl') val = od.cyl || '-';
-          else if (key === 'refr_od_axis') val = od.axis ? `${od.axis}°` : '-';
-          else if (key === 'refr_od_va') val = od.va || '-';
-          else if (key === 'refr_os_sph') val = os.sph || '-';
-          else if (key === 'refr_os_cyl') val = os.cyl || '-';
-          else if (key === 'refr_os_axis') val = os.axis ? `${os.axis}°` : '-';
-          else if (key === 'refr_os_va') val = os.va || '-';
-          else if (key === 'refr_pd') val = pd || '-';
-
+          const val = getSplitRefractionFieldValue(key, activeVisionData);
           const meta = getNodeMetadata(key);
           return (
-            <div className={`w-full h-full flex items-center px-1 ${showBorder ? 'border border-slate-300 rounded-xs' : ''} bg-white overflow-hidden select-none`} style={{ fontSize }}>
-              {showLabel && <span className="font-bold text-slate-600 mr-1 shrink-0">{node?.label || meta.title.replace('Eye Refraction: ', '')}:</span>}
+            <div className={`w-full h-full flex items-center px-1 ${showBorder ? 'border border-slate-300 rounded-xs' : ''} ${bgClass} overflow-hidden select-none`} style={{ fontSize }}>
+              {showLabel && <span className="font-bold text-slate-600 mr-1 shrink-0">{node?.label || meta.label || meta.fieldName || key}:</span>}
               <span className="font-mono font-bold text-black truncate">{val}</span>
             </div>
           );
@@ -410,10 +360,10 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
         // Individual vital item (split mode)
         const showUnit = node?.show_unit !== false;
         const meta = getNodeMetadata(key, vitalsConfig);
-        const itemVal = activeVitals?.[key] || '---';
+        const itemVal = resolveVitalValue(key, activeVitals, s.vitals, allowFallback) || '---';
 
         return (
-          <div className={`w-full h-full flex items-center px-1 ${showBorder ? 'border border-slate-200 rounded-xs' : ''} bg-white overflow-hidden select-none`} style={{ fontSize }}>
+          <div className={`w-full h-full flex items-center px-1 ${showBorder ? 'border border-slate-200 rounded-xs' : ''} ${bgClass} overflow-hidden select-none`} style={{ fontSize }}>
             {showLabel && <span className="font-bold text-slate-600 mr-1 shrink-0">{meta.label || meta.title}:</span>}
             <span className="font-mono font-bold text-black truncate">{itemVal}</span>
             {showUnit && meta.unit && <span className="text-[0.8em] text-slate-500 ml-0.5 shrink-0">{meta.unit}</span>}
@@ -483,11 +433,11 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
             const isSpecialMode = key.endsWith('_mode') || key === 'vitals_items' || key === 'split_items';
             if (isSpecialMode) return null;
 
-            // Handle split modes
+            // Handle split modes & clinic refraction visibility
             if (pageLayout.vitals_mode === 'split' && key === 'vitals_block') return null;
             if (pageLayout.patient_mode === 'split' && key === 'patient_unified') return null;
             if (pageLayout.patient_mode !== 'split' && ['patient_name', 'patient_age', 'patient_date', 'patient_rx_code', 'patient_phone'].includes(key)) return null;
-            if (pageLayout.refraction_mode === 'split' && key === 'refraction_block') return null;
+            if (key === 'refraction_block' && (!isRefractionEnabled || refractionSplitActive)) return null;
 
             const node = pageLayout[key];
             if (!node) return null;
@@ -564,10 +514,10 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
               );
             })}
 
-          {/* Render split refraction items if enabled */}
-          {pageLayout.refraction_mode === 'split' &&
-            pageLayout.refraction_block?.split_items &&
-            Object.entries(pageLayout.refraction_block.split_items).map(([rKey, rNode]) => {
+          {/* Render split refraction items ONLY when refraction is enabled for this clinic & split mode is active */}
+          {isRefractionEnabled &&
+            refractionSplitActive &&
+            Object.entries(splitRefractionItems).map(([rKey, rNode]) => {
               if (!rNode) return null;
               if (!isStudio && rNode.is_visible === false) return null;
 
@@ -635,7 +585,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
           )}
 
           {/* Patient Unified Meta Bar */}
-          <div className={`${showBorders ? 'border-b border-black' : ''} pb-1.5 mb-3 flex items-center justify-between text-[0.85em] bg-white`}>
+          <div className={`${showBorders ? 'border-b border-black' : ''} pb-1.5 mb-3 flex items-center justify-between text-[0.85em] ${standardShowBg ? 'bg-white' : 'bg-transparent'}`}>
             <div><span className="font-bold text-slate-700">Patient: </span><span className="font-bold">{activePatient.name || activePatient.full_name}</span></div>
             <div><span className="font-bold text-slate-700">Age: </span><span>{activePatient.age}</span></div>
             <div><span className="font-bold text-slate-700">Date: </span><span className="font-mono">{activeEncounter.date || new Date().toISOString().slice(0, 10)}</span></div>
@@ -651,24 +601,32 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
               <div className="flex-1 grid grid-cols-12 gap-4 overflow-hidden">
                 <div className="col-span-5 flex flex-col space-y-3 overflow-hidden">
                   {settings.show_vitals !== false && activeVitalsList.length > 0 && (
-                    renderVitalsBlock({ font_size: 'sm', vitals_direction: 'vertical', show_border: showBorders })
+                    renderVitalsBlock(
+                      {
+                        font_size: 'sm',
+                        vitals_direction: settings?.vitals_direction || VITALS_DIRECTIONS.HORIZONTAL,
+                        show_border: showBorders,
+                        show_background: standardShowBg,
+                      },
+                      false
+                    )
                   )}
 
                   {isRefractionEnabled && (
                     <div className="overflow-hidden">
-                      {renderEyeRefractionTable('xs', showBorders)}
+                      {renderEyeRefractionTable('xs', showBorders, standardShowBg)}
                     </div>
                   )}
 
                   {settings.show_diagnosis !== false && activeDiagnoses.length > 0 && (
-                    <div className={`${showBorders ? 'border-l-2 border-black pl-2' : 'pl-1'} py-1`}>
+                    <div className={`${showBorders ? 'border-l-2 border-black pl-2' : 'pl-1'} py-1 ${standardShowBg ? 'bg-white' : 'bg-transparent'}`}>
                       <div className="text-[0.75em] font-bold text-slate-600 uppercase">Diagnosis</div>
                       <div className="font-bold text-[0.85em]">{activeDiagnoses.join(' • ')}</div>
                     </div>
                   )}
                 </div>
 
-                <div className={`col-span-7 flex flex-col ${showBorders ? 'border border-black' : ''} p-3 rounded-sm overflow-hidden`}>
+                <div className={`col-span-7 flex flex-col ${showBorders ? 'border border-black' : ''} ${standardShowBg ? 'bg-white' : 'bg-transparent'} p-3 rounded-sm overflow-hidden`}>
                   <div className="flex items-center gap-2 pb-1 mb-2 border-b border-black">
                     <span className="text-[1.4em] font-serif font-black">℞</span>
                     <span className="font-bold text-[0.85em] uppercase tracking-wide">Medications &amp; Directions</span>
@@ -677,7 +635,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
                     {activeMedications.map((m, idx) => (
                       <div key={m.id || idx}>
                         <div className="font-bold font-mono text-[0.95em]" dir="ltr">{idx + 1}. {m.name || m.drug_name}</div>
-                        <div className="text-[0.85em] text-slate-700 pr-3 text-right" dir="rtl">{m.dosage || m.dose || m.instructions || 'قرص بعد الأكل'}</div>
+                        <div className="text-[0.85em] text-slate-700 pr-3 text-right" dir="rtl">{m.dosage || m.dose || m.instructions || ''}</div>
                       </div>
                     ))}
                   </div>
@@ -687,29 +645,29 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
               /* Stacked Layout: Full-Width Vitals Bar & Refraction, followed by Full-Width Medications Rx */
               <div className="flex-1 flex flex-col space-y-3 overflow-hidden">
                 {settings.show_vitals !== false && activeVitalsList.length > 0 && (
-                  <div className={`${showBorders ? 'border border-slate-300' : ''} p-2 rounded-sm flex items-center justify-start gap-4 flex-wrap bg-white`}>
-                    <span className="font-bold text-[0.8em] uppercase tracking-wider text-slate-600">Vitals:</span>
-                    {activeVitalsList.map((item) => (
-                      <div key={item.key} className="font-mono text-[0.85em]">
-                        <span className="font-bold text-slate-700">{item.label}: </span>
-                        <span><strong>{item.val}</strong> {item.unit}</span>
-                      </div>
-                    ))}
-                  </div>
+                  renderVitalsBlock(
+                    {
+                      font_size: 'sm',
+                      vitals_direction: settings?.vitals_direction || VITALS_DIRECTIONS.HORIZONTAL,
+                      show_border: showBorders,
+                      show_background: standardShowBg,
+                    },
+                    false
+                  )
                 )}
 
                 {isRefractionEnabled && (
-                  <div>{renderEyeRefractionTable('sm', showBorders)}</div>
+                  <div>{renderEyeRefractionTable('sm', showBorders, standardShowBg)}</div>
                 )}
 
                 {settings.show_diagnosis !== false && activeDiagnoses.length > 0 && (
-                  <div className={`${showBorders ? 'border-l-2 border-black pl-2' : 'pl-1'} py-0.5`}>
+                  <div className={`${showBorders ? 'border-l-2 border-black pl-2' : 'pl-1'} py-0.5 ${standardShowBg ? 'bg-white' : 'bg-transparent'}`}>
                     <span className="font-bold text-slate-600 text-[0.8em] mr-2">Diagnosis:</span>
                     <span className="font-bold">{activeDiagnoses.join(' • ')}</span>
                   </div>
                 )}
 
-                <div className={`flex-1 ${showBorders ? 'border border-black' : ''} p-3 rounded-sm flex flex-col overflow-hidden`}>
+                <div className={`flex-1 ${showBorders ? 'border border-black' : ''} ${standardShowBg ? 'bg-white' : 'bg-transparent'} p-3 rounded-sm flex flex-col overflow-hidden`}>
                   <div className="flex items-center gap-2 pb-1 mb-2 border-b border-black">
                     <span className="text-[1.4em] font-serif font-black">℞</span>
                     <span className="font-bold text-[0.85em] uppercase tracking-wide">Medications &amp; Directions</span>
@@ -718,7 +676,7 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
                     {activeMedications.map((m, idx) => (
                       <div key={m.id || idx}>
                         <div className="font-bold font-mono text-[0.95em]" dir="ltr">{idx + 1}. {m.name || m.drug_name}</div>
-                        <div className="text-[0.85em] text-slate-700 pr-3 text-right" dir="rtl">{m.dosage || m.dose || m.instructions || 'قرص بعد الأكل'}</div>
+                        <div className="text-[0.85em] text-slate-700 pr-3 text-right" dir="rtl">{m.dosage || m.dose || m.instructions || ''}</div>
                       </div>
                     ))}
                   </div>
@@ -728,9 +686,11 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
           </div>
 
           {/* Footer Section */}
-          <div className={`mt-3 pt-2 ${showBorders ? 'border-t border-black' : ''} flex justify-between items-end text-[0.8em]`}>
+          <div className={`mt-3 pt-2 ${showBorders ? 'border-t border-black' : ''} ${standardShowBg ? 'bg-white' : 'bg-transparent'} flex justify-between items-end text-[0.8em]`}>
             <div className="max-w-[75%]">
-              <div className="font-bold text-slate-800">Advice: <span className="font-normal">{activeAdvice}</span></div>
+              {activeAdvice && (
+                <div className="font-bold text-slate-800">Advice: <span className="font-normal">{activeAdvice}</span></div>
+              )}
               {activeFollowUp && <div className="font-bold text-slate-900 mt-0.5">Next Appointment: {activeFollowUp}</div>}
               {mode === 'builtin' && settings.footer_data?.address && (
                 <div className="text-[0.85em] text-slate-500 mt-1">{settings.footer_data.address}</div>
@@ -738,7 +698,12 @@ const SharedPrescriptionRenderer = forwardRef(function SharedPrescriptionRendere
             </div>
             {settings.show_qr !== false && (
               <div className="text-center">
-                <VectorQrCode value={`https://verify.clinic/rx/${activeEncounter.prescription_code || 'DEMO'}`} size={36} color="#000000" />
+                <VectorQrCode
+                  value={`https://verify.clinic/rx/${activeEncounter.prescription_code || 'DEMO'}`}
+                  size={36}
+                  color="#000000"
+                  bgColor={standardShowBg ? '#ffffff' : 'transparent'}
+                />
                 <div className="text-[7px] font-mono font-bold mt-0.5">VERIFIED</div>
               </div>
             )}

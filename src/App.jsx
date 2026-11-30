@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BranchProvider } from './context/BranchContext';
@@ -18,13 +18,23 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="w-8 h-8 border-4 border-clinic-600 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BranchProvider>
         <BrowserRouter>
           <ErrorBoundary>
-            <AppRoutes />
+            <Suspense fallback={<AppFallback />}>
+              <AppRoutes />
+            </Suspense>
             <GlobalErrorToast />
           </ErrorBoundary>
         </BrowserRouter>

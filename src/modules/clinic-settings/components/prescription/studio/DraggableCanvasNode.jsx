@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { EyeOff } from 'lucide-react';
 import { getNodeMetadata } from './canvasNodeDefinitions';
 
@@ -11,10 +12,12 @@ export default function DraggableCanvasNode({
   vitalsConfig = null,
   children,
 }) {
+  const { t } = useTranslation('settings');
   if (!node) return null;
 
   const { x_pct, y_pct, width_pct, height_pct, is_visible = true } = node;
   const meta = getNodeMetadata(id, vitalsConfig);
+  const displayTitle = meta.titleKey ? t(meta.titleKey, meta.titleParams) : meta.title;
 
   const handleNodePointerDown = (e) => {
     onSelect?.(id);
@@ -31,7 +34,7 @@ export default function DraggableCanvasNode({
     <div
       role="button"
       tabIndex={0}
-      aria-label={meta.title}
+      aria-label={displayTitle}
       onPointerDown={handleNodePointerDown}
       onClick={(e) => {
         e.stopPropagation();
@@ -63,11 +66,11 @@ export default function DraggableCanvasNode({
             : 'bg-slate-700/80 text-white/95 group-hover:bg-blue-600'
         }`}
       >
-        <span>{meta.title}</span>
+        <span>{displayTitle}</span>
         {!is_visible && (
           <span className="flex items-center gap-0.5 text-amber-300">
             <EyeOff className="h-2.5 w-2.5" />
-            <span className="text-[7.5px]">(Hidden)</span>
+            <span className="text-[7.5px]">{t('prescription.studio.hidden_badge')}</span>
           </span>
         )}
       </div>
@@ -80,7 +83,7 @@ export default function DraggableCanvasNode({
       {/* Resize Handle (Bottom-Right Corner) */}
       <div
         onPointerDown={handleResizePointerDown}
-        title="Drag to resize"
+        title={t('prescription.studio.drag_to_resize')}
         className={`absolute bottom-0 right-0 w-3.5 h-3.5 cursor-se-resize flex items-center justify-center transition-all z-40 ${
           isSelected
             ? 'bg-blue-600 text-white shadow-sm'
@@ -95,7 +98,7 @@ export default function DraggableCanvasNode({
       {/* Secondary Left Corner Resize Handle */}
       <div
         onPointerDown={handleResizePointerDown}
-        title="Drag to resize"
+        title={t('prescription.studio.drag_to_resize')}
         className={`absolute bottom-0 left-0 w-2.5 h-2.5 cursor-sw-resize z-40 ${
           isSelected ? 'bg-blue-400/80' : 'hidden'
         } rounded-tr-sm`}

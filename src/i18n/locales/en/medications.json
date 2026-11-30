@@ -1,0 +1,46 @@
+{
+  "search": {
+    "placeholder": "Search drug by trade or scientific name...",
+    "no_results": "No medications found matching your search.",
+    "loading": "Searching medications...",
+    "min_chars": "Type at least 2 characters to search"
+  },
+  "catalog": {
+    "title": "Medications Catalog & Favorites",
+    "subtitle": "Browse official Egyptian drug database or your custom presets",
+    "search_catalog": "Search drug catalog...",
+    "add_custom": "Add Custom Medication",
+    "custom_name": "Medication Trade Name",
+    "custom_form": "Dosage Form",
+    "custom_strength": "Strength / Concentration",
+    "custom_notes": "Default Instructions / Dosage",
+    "add_to_rx": "Add to Rx",
+    "added_to_rx": "Added to Rx",
+    "save_custom": "Save to My Catalog"
+  },
+  "dosage_chips": {
+    "once_daily": "Once daily",
+    "twice_daily": "Twice daily",
+    "thrice_daily": "3 times daily",
+    "four_times_daily": "4 times daily",
+    "every_12_hours": "Every 12 hours",
+    "every_8_hours": "Every 8 hours",
+    "before_meals": "Before meals",
+    "after_meals": "After meals",
+    "as_needed": "When needed (PRN)",
+    "at_bedtime": "At bedtime"
+  },
+  "forms": {
+    "tablet": "Tablet",
+    "capsule": "Capsule",
+    "syrup": "Syrup",
+    "suspension": "Suspension",
+    "drops": "Drops",
+    "injection": "Injection / Ampoule",
+    "ointment": "Ointment",
+    "cream": "Cream",
+    "inhaler": "Inhaler",
+    "spray": "Spray",
+    "sachet": "Sachet / Powder"
+  }
+}

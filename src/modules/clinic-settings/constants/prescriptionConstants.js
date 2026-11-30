@@ -21,13 +21,13 @@ export const PAPER_DIMENSIONS = {
 };
 
 export const TYPOGRAPHY_STEPS = [
-  { key: 'xs', label: 'Extra Small (8pt / 2.8mm)', pt: 8, mm: 2.8, cssSize: '2.8mm' },
-  { key: 'sm', label: 'Small (9.5pt / 3.2mm)', pt: 9.5, mm: 3.2, cssSize: '3.2mm' },
-  { key: 'md', label: 'Medium (11pt / 3.8mm)', pt: 11, mm: 3.8, cssSize: '3.8mm' },
-  { key: 'lg', label: 'Large (13pt / 4.5mm)', pt: 13, mm: 4.5, cssSize: '4.5mm' },
-  { key: 'xl', label: 'Extra Large (16pt / 5.5mm)', pt: 16, mm: 5.5, cssSize: '5.5mm' },
-  { key: '2xl', label: 'Heading (20pt / 7.0mm)', pt: 20, mm: 7.0, cssSize: '7.0mm' },
-  { key: '3xl', label: 'Display (24pt / 8.5mm)', pt: 24, mm: 8.5, cssSize: '8.5mm' },
+  { key: 'xs', label: 'Extra Small (8pt / 2.8mm)', labelKey: 'settings:prescription.typography.xs', pt: 8, mm: 2.8, cssSize: '2.8mm' },
+  { key: 'sm', label: 'Small (9.5pt / 3.2mm)', labelKey: 'settings:prescription.typography.sm', pt: 9.5, mm: 3.2, cssSize: '3.2mm' },
+  { key: 'md', label: 'Medium (11pt / 3.8mm)', labelKey: 'settings:prescription.typography.md', pt: 11, mm: 3.8, cssSize: '3.8mm' },
+  { key: 'lg', label: 'Large (13pt / 4.5mm)', labelKey: 'settings:prescription.typography.lg', pt: 13, mm: 4.5, cssSize: '4.5mm' },
+  { key: 'xl', label: 'Extra Large (16pt / 5.5mm)', labelKey: 'settings:prescription.typography.xl', pt: 16, mm: 5.5, cssSize: '5.5mm' },
+  { key: '2xl', label: 'Heading (20pt / 7.0mm)', labelKey: 'settings:prescription.typography.2xl', pt: 20, mm: 7.0, cssSize: '7.0mm' },
+  { key: '3xl', label: 'Display (24pt / 8.5mm)', labelKey: 'settings:prescription.typography.3xl', pt: 24, mm: 8.5, cssSize: '8.5mm' },
 ];
 
 export const normalizeFontSizeKey = (key) => {
@@ -66,12 +66,12 @@ const BASE_FREEFORM_PAGE = {
   patient_mode: 'unified', // 'unified' | 'split'
   vitals_mode: 'unified',  // 'unified' | 'split'
   refraction_mode: 'table', // 'table' | 'split'
-  patient_unified: { x_pct: 5, y_pct: 3, width_pct: 90, height_pct: 5.5, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
-  patient_name: { x_pct: 5, y_pct: 3, width_pct: 38, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
-  patient_age: { x_pct: 45, y_pct: 3, width_pct: 18, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
-  patient_date: { x_pct: 65, y_pct: 3, width_pct: 15, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
-  patient_rx_code: { x_pct: 82, y_pct: 3, width_pct: 13, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
-  patient_phone: { x_pct: 5, y_pct: 8, width_pct: 35, height_pct: 4, is_visible: false, show_label: true, show_border: true, font_size: 'sm' },
+  patient_unified: { x_pct: 5, y_pct: 3, width_pct: 90, height_pct: 5.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
+  patient_name: { x_pct: 5, y_pct: 3, width_pct: 38, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
+  patient_age: { x_pct: 45, y_pct: 3, width_pct: 18, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
+  patient_date: { x_pct: 65, y_pct: 3, width_pct: 15, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
+  patient_rx_code: { x_pct: 82, y_pct: 3, width_pct: 13, height_pct: 4.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
+  patient_phone: { x_pct: 5, y_pct: 8, width_pct: 35, height_pct: 4, is_visible: false, show_label: true, show_border: true, show_background: false, font_size: 'sm' },
   vitals_block: {
     x_pct: 5,
     y_pct: 9.5,
@@ -81,16 +81,17 @@ const BASE_FREEFORM_PAGE = {
     show_label: true,
     show_unit: true,
     show_border: true,
+    show_background: false,
     font_size: 'sm',
     vitals_direction: 'horizontal', // 'horizontal' | 'vertical'
   },
   vitals_items: {
-    blood_pressure: { x_pct: 5, y_pct: 9.5, width_pct: 20, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, font_size: 'sm' },
-    heart_rate: { x_pct: 27, y_pct: 9.5, width_pct: 18, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, font_size: 'sm' },
-    temperature: { x_pct: 47, y_pct: 9.5, width_pct: 18, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, font_size: 'sm' },
-    blood_glucose: { x_pct: 67, y_pct: 9.5, width_pct: 18, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, font_size: 'sm' },
+    blood_pressure: { x_pct: 5, y_pct: 9.5, width_pct: 20, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, show_background: false, font_size: 'sm' },
+    heart_rate: { x_pct: 27, y_pct: 9.5, width_pct: 18, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, show_background: false, font_size: 'sm' },
+    temperature: { x_pct: 47, y_pct: 9.5, width_pct: 18, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, show_background: false, font_size: 'sm' },
+    blood_glucose: { x_pct: 67, y_pct: 9.5, width_pct: 18, height_pct: 4, is_visible: true, show_label: true, show_unit: true, show_border: true, show_background: false, font_size: 'sm' },
   },
-  diagnosis_block: { x_pct: 5, y_pct: 17, width_pct: 90, height_pct: 5, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
+  diagnosis_block: { x_pct: 5, y_pct: 17, width_pct: 90, height_pct: 5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
   refraction_block: {
     x_pct: 5,
     y_pct: 23,
@@ -99,23 +100,28 @@ const BASE_FREEFORM_PAGE = {
     is_visible: true,
     show_label: true,
     show_border: true,
+    show_background: false,
     font_size: 'sm',
     mode: 'table', // 'table' | 'split'
     split_items: {
-      refr_od_sph: { x_pct: 5, y_pct: 23, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OD Sph' },
-      refr_od_cyl: { x_pct: 20, y_pct: 23, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OD Cyl' },
-      refr_od_axis: { x_pct: 35, y_pct: 23, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OD Axis' },
-      refr_od_va: { x_pct: 50, y_pct: 23, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OD VA' },
-      refr_os_sph: { x_pct: 5, y_pct: 28, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OS Sph' },
-      refr_os_cyl: { x_pct: 20, y_pct: 28, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OS Cyl' },
-      refr_os_axis: { x_pct: 35, y_pct: 28, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OS Axis' },
-      refr_os_va: { x_pct: 50, y_pct: 28, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'OS VA' },
-      refr_pd: { x_pct: 66, y_pct: 28, width_pct: 14, height_pct: 4, is_visible: true, show_border: true, label: 'PD' },
+      refr_od_sph: { x_pct: 5, y_pct: 23, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OD Sph' },
+      refr_od_cyl: { x_pct: 20, y_pct: 23, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OD Cyl' },
+      refr_od_axis: { x_pct: 35, y_pct: 23, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OD Axis' },
+      refr_od_va: { x_pct: 50, y_pct: 23, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OD VA' },
+      refr_od_iop: { x_pct: 65, y_pct: 23, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OD IOP' },
+      refr_od_add: { x_pct: 80, y_pct: 23, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OD Add' },
+      refr_os_sph: { x_pct: 5, y_pct: 27.5, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OS Sph' },
+      refr_os_cyl: { x_pct: 20, y_pct: 27.5, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OS Cyl' },
+      refr_os_axis: { x_pct: 35, y_pct: 27.5, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OS Axis' },
+      refr_os_va: { x_pct: 50, y_pct: 27.5, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OS VA' },
+      refr_os_iop: { x_pct: 65, y_pct: 27.5, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OS IOP' },
+      refr_os_add: { x_pct: 80, y_pct: 27.5, width_pct: 14, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'OS Add' },
+      refr_pd: { x_pct: 5, y_pct: 32, width_pct: 16, height_pct: 3.5, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm', label: 'PD' },
     },
   },
-  medications_block: { x_pct: 5, y_pct: 37, width_pct: 90, height_pct: 43, is_visible: true, show_label: true, show_border: true, font_size: 'md' },
-  advice_block: { x_pct: 5, y_pct: 82, width_pct: 65, height_pct: 11, is_visible: true, show_label: true, show_border: true, font_size: 'sm' },
-  qr_block: { x_pct: 75, y_pct: 82, width_pct: 20, height_pct: 11, is_visible: true, show_label: false, show_border: true },
+  medications_block: { x_pct: 5, y_pct: 37, width_pct: 90, height_pct: 43, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'md' },
+  advice_block: { x_pct: 5, y_pct: 82, width_pct: 65, height_pct: 11, is_visible: true, show_label: true, show_border: true, show_background: false, font_size: 'sm' },
+  qr_block: { x_pct: 75, y_pct: 82, width_pct: 20, height_pct: 11, is_visible: true, show_label: false, show_border: true, show_background: false },
 };
 
 export const DEFAULT_FREEFORM_LAYOUT = {
@@ -137,6 +143,7 @@ export const DEFAULT_PRESCRIPTION_SETTINGS = {
   template_id: 'egyptian_clinic',
   body_layout: 'columns',
   standard_flow_layout: STANDARD_FLOW_LAYOUTS.SIDE_BY_SIDE, // 'side_by_side' | 'stacked'
+  vitals_direction: VITALS_DIRECTIONS.HORIZONTAL,
   font_size: 'md',
   paper_size: 'A4', // Standard Default: A4
   margins: { top_cm: 4.5, bottom_cm: 3.0, left_cm: 1.5, right_cm: 1.5 },
@@ -144,6 +151,7 @@ export const DEFAULT_PRESCRIPTION_SETTINGS = {
   show_vitals: true,
   show_refraction: true,
   show_borders: true,
+  show_element_backgrounds: false,
   show_qr: true,
   show_rx_code: true,
   laser_contrast_opt: true,
@@ -155,8 +163,8 @@ export const DEFAULT_PRESCRIPTION_SETTINGS = {
 };
 
 export const PAPER_SIZES = [
-  { id: 'A4', label: 'A4 Paper (Standard 210 × 297 mm)', desc: 'Standard clinical and hospital prescription size' },
-  { id: 'A5', label: 'A5 Paper (Compact 148 × 210 mm)', desc: 'Half-page pad size for compact clinics' },
+  { id: 'A4', labelKey: 'settings:prescription.paper_sizes.a4_label', descKey: 'settings:prescription.paper_sizes.a4_desc', label: 'A4 Paper (Standard 210 × 297 mm)', desc: 'Standard clinical and hospital prescription size' },
+  { id: 'A5', labelKey: 'settings:prescription.paper_sizes.a5_label', descKey: 'settings:prescription.paper_sizes.a5_desc', label: 'A5 Paper (Compact 148 × 210 mm)', desc: 'Half-page pad size for compact clinics' },
 ];
 
 export const MARGIN_BOUNDS = {

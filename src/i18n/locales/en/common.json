@@ -1,0 +1,104 @@
+{
+  "brand": {
+    "name": "Healios SaaS",
+    "subtitle": "Clinic OS",
+    "version": "v1.2.0-beta.1 (Multi-tenant)",
+    "portal": "Multi-Tenant Clinic ERP Portal"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "doctor_room": "Doctor Room",
+    "patients_directory": "Patients Directory",
+    "settings": "Settings",
+    "prescription_layout": "Prescription Layout",
+    "clinic_services": "Clinic Services",
+    "vitals": "Vitals",
+    "toggle_menu": "Menu",
+    "hide_menu": "Hide Menu",
+    "collapse_sidebar": "Collapse Sidebar",
+    "expand_sidebar": "Expand Sidebar"
+  },
+  "page_titles": {
+    "dashboard_title": "Reception Dashboard",
+    "dashboard_subtitle": "Manage Bookings & Waiting Queue",
+    "doctor_title": "Medical Examination Room",
+    "doctor_subtitle": "Consultation & Clinical Findings",
+    "patients_title": "Patients Directory",
+    "patients_subtitle": "Medical Records & Profiles",
+    "prescription_settings_title": "Prescription Studio",
+    "prescription_settings_subtitle": "Custom Templates & Layout",
+    "vitals_settings_title": "Vital Signs",
+    "vitals_settings_subtitle": "Clinical Examination Settings",
+    "services_settings_title": "Services Catalog",
+    "services_settings_subtitle": "Procedures & Pricing",
+    "settings_title": "Clinic Settings",
+    "settings_subtitle": "System Preferences"
+  },
+  "actions": {
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "update": "Update",
+    "close": "Close",
+    "search": "Search",
+    "print": "Print",
+    "reload": "Reload",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "calling": "Calling...",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "processing": "Processing..."
+  },
+  "status": {
+    "active": "Active",
+    "pending": "Pending",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "saved": "Saved",
+    "draft_saved": "Draft auto-saved",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "unknown": "Unknown"
+  },
+  "profile": {
+    "my_settings": "My Profile Settings",
+    "logout": "Logout Session",
+    "clinic": "Clinic",
+    "user": "User",
+    "doctor": "Doctor",
+    "receptionist": "Receptionist",
+    "admin": "Admin",
+    "owner": "Clinic Owner"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English",
+    "switch_to_ar": "التبديل إلى العربية",
+    "switch_to_en": "Switch to English"
+  },
+  "branch": {
+    "select": "Select Branch",
+    "unknown": "Unknown Branch",
+    "main": "Main Branch"
+  },
+  "dialog": {
+    "confirm_title": "Are you sure?",
+    "delete_warning": "This action cannot be undone.",
+    "unsaved_changes": "You have unsaved changes. Are you sure you want to leave?"
+  },
+  "errors": {
+    "general": "An unexpected error occurred. Please try again.",
+    "network": "Network connection error.",
+    "not_found": "Resource not found.",
+    "unauthorized": "You are not authorized to perform this action."
+  }
+}

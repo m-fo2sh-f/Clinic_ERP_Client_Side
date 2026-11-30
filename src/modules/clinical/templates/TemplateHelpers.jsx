@@ -14,7 +14,7 @@ import {
  * Lightweight pure-SVG QR code generator.
  * Produces a crisp vector QR code matrix with finder patterns without external libraries.
  */
-export function VectorQrCode({ value = 'RX-VALID', size = 56, color = '#0f172a' }) {
+export function VectorQrCode({ value = 'RX-VALID', size = 56, color = '#0f172a', bgColor = '#ffffff' }) {
   // Deterministic 25x25 matrix based on value hash
   const matrixSize = 25;
   const hash = Array.from(String(value)).reduce(
@@ -76,7 +76,7 @@ export function VectorQrCode({ value = 'RX-VALID', size = 56, color = '#0f172a' 
       shapeRendering="crispEdges"
       aria-label={`QR Code for ${value}`}
     >
-      <rect width={matrixSize} height={matrixSize} fill="#ffffff" />
+      <rect width={matrixSize} height={matrixSize} fill={bgColor} />
       {cells.map(({ r, c }) => (
         <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill={color} />
       ))}
