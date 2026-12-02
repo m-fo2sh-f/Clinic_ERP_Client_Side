@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Languages, Check } from 'lucide-react';
+import { useBranchContext } from '../../context/BranchContext';
 import { updateUserLocaleApi } from '../../services/localeService';
 
 /**
@@ -14,6 +15,7 @@ export default function LanguageSwitcher({
   className = '',
 }) {
   const { i18n, t } = useTranslation('common');
+  const { user } = useBranchContext();
   const [isOpen, setIsOpen] = useState(false);
 
   const currentLang = i18n.language?.startsWith('en') ? 'en' : 'ar';
@@ -32,8 +34,8 @@ export default function LanguageSwitcher({
     }
     setIsOpen(false);
 
-    // Non-blocking background sync with backend profile
-    updateUserLocaleApi(newLocale).catch(() => {});
+    // Non-blocking background sync with backend profile via stateful session
+    updateUserLocaleApi(newLocale, Boolean(user)).catch(() => {});
   };
 
   const toggleLanguage = () => {

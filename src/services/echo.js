@@ -6,12 +6,14 @@ window.Pusher = Pusher;
 
 const host = import.meta.env.VITE_REVERB_HOST || window.location.hostname;
 const port = Number(import.meta.env.VITE_REVERB_PORT) || 8085;
+const apiPort = import.meta.env.VITE_API_PORT || '8000';
+const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
 const hostname = window.location.hostname;
 
-// dynamic authEndpoint pointing explicitly to Laravel backend (port 8000)
+// dynamic authEndpoint pointing explicitly to Laravel backend
 const authEndpoint = hostname && hostname !== 'localhost' && hostname !== '127.0.0.1'
-    ? `http://${hostname}:8000/broadcasting/auth`
-    : `http://localhost:8000/broadcasting/auth`;
+    ? `${protocol}//${hostname}:${apiPort}/broadcasting/auth`
+    : `${protocol}//localhost:${apiPort}/broadcasting/auth`;
 
 const echo = new Echo({
     broadcaster: 'reverb',

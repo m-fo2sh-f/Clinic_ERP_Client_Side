@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import i18n from '../i18n';
 import { getMeApi, logoutApi } from '../services/authService';
+import { getTenantStorageKey } from '../services/api';
 
 const BranchContext = createContext();
 
@@ -17,13 +18,13 @@ export const BranchProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedBranchId, setSelectedBranchIdState] = useState(() => {
-    return localStorage.getItem('active_branch_id') || '';
+    return localStorage.getItem(getTenantStorageKey('active_branch_id')) || '';
   });
 
   const selectBranch = (branchId) => {
     if (branchId) {
-      localStorage.setItem('active_branch_id', branchId);
-      setSelectedBranchIdState(branchId);
+      localStorage.setItem(getTenantStorageKey('active_branch_id'), String(branchId));
+      setSelectedBranchIdState(String(branchId));
     }
   };
 
@@ -39,8 +40,8 @@ export const BranchProvider = ({ children }) => {
       i18n.changeLanguage(userData.locale);
     }
 
-    const storedBranchId = localStorage.getItem('active_branch_id');
-    const hasValidStored = userBranches.some(b => b.id === storedBranchId);
+    const storedBranchId = localStorage.getItem(getTenantStorageKey('active_branch_id'));
+    const hasValidStored = userBranches.some((b) => String(b.id) === String(storedBranchId));
 
     if (userBranches.length === 1) {
       const singleBranchId = userBranches[0].id;
@@ -81,12 +82,13 @@ export const BranchProvider = ({ children }) => {
     } finally {
       setUser(null);
       setBranches([]);
+      localStorage.removeItem(getTenantStorageKey('active_branch_id'));
       localStorage.removeItem('active_branch_id');
       setSelectedBranchIdState('');
     }
   };
 
-  const activeBranch = branches.find(b => b.id === selectedBranchId) || branches[0] || { name: 'No Branch Selected', id: '' };
+  const activeBranch = branches.find((b) => String(b.id) === String(selectedBranchId)) || branches[0] || { name: 'No Branch Selected', id: '' };
   const vitalsConfig = Array.isArray(activeBranch?.vitals_config) && activeBranch.vitals_config.length > 0
     ? activeBranch.vitals_config
     : [

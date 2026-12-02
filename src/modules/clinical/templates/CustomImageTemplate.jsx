@@ -35,7 +35,6 @@ export default function CustomImageTemplate({
     settings?.custom_image_url ||
     settings?.background_image ||
     settings?.custom_bg_image_url ||
-    settings?.direct_storage_url ||
     (settings?.image_path
       ? `/api/v1/clinic-settings/prescription-template/image/${settings.image_path.split('/').pop().split('\\').pop()}`
       : null);

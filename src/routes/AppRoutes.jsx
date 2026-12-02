@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Route, Routes, Navigate } from 'react-router-dom';
 
 import LoginPage from '../pages/auth/LoginPage';
@@ -11,6 +11,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { ProtectedRoute, getRoleDefaultRoute } from './ProtectedRoute';
 import { useBranchContext } from '../context/BranchContext';
 import { Loader2 } from 'lucide-react';
+import { exchangeImpersonationApi } from '../services/authService';
 
 // 👑 Central Super Admin Platform Modules
 import PlatformLayout from '../modules/platform/layouts/PlatformLayout';
@@ -20,23 +21,61 @@ import PlatformTenantsListPage from '../modules/platform/pages/PlatformTenantsLi
 import PlatformTenantDetailsPage from '../modules/platform/pages/PlatformTenantDetailsPage';
 
 function AppRoutes() {
-  // 🛡️ Technical Directive 3: Clean token stripping on impersonation on boot
-  useEffect(() => {
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const impersonationToken = urlParams.get('impersonation_token');
+  const { processLoginData } = useBranchContext();
+  const processLoginRef = useRef(processLoginData);
+  processLoginRef.current = processLoginData;
 
-      if (impersonationToken) {
-        localStorage.setItem('token', impersonationToken);
-        // Prevent token leakage in browser history or referrer headers
+  const [exchangingImpersonation, setExchangingImpersonation] = useState(() => {
+    const hash = window.location.hash || '';
+    return hash.includes('impersonation_code=');
+  });
+
+  // 🛡️ Exchange single-use #impersonation_code for an HttpOnly tenant session cookie (no localStorage tokens)
+  useEffect(() => {
+    let active = true;
+    try {
+      const hash = window.location.hash || '';
+      const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+      const impersonationCode = hashParams.get('impersonation_code');
+
+      if (impersonationCode) {
         window.history.replaceState({}, document.title, window.location.pathname);
-        // Reload to initialize fresh authenticated state under the new impersonated token
-        window.location.reload();
+
+        exchangeImpersonationApi(impersonationCode)
+          .then((data) => {
+            if (active && data?.user) {
+              processLoginRef.current(data);
+            }
+          })
+          .catch((e) => {
+            console.error('Failed to exchange impersonation code:', e);
+          })
+          .finally(() => {
+            if (active) {
+              setExchangingImpersonation(false);
+            }
+          });
       }
     } catch (e) {
-      console.error('Failed to parse impersonation token:', e);
+      console.error('Failed to parse impersonation code:', e);
+      setExchangingImpersonation(false);
     }
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  if (exchangingImpersonation) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div className="flex items-center gap-3 bg-slate-800/80 border border-slate-700/60 rounded-2xl px-6 py-4 shadow-xl backdrop-blur-md">
+          <Loader2 className="h-6 w-6 text-clinic-600 animate-spin" />
+          <span className="text-sm font-medium text-slate-200">Establishing Clinic Session...</span>
+        </div>
+      </div>
+    );
+  }
 
   const RootRedirect = () => {
     const { user, loading, activeBranch } = useBranchContext();

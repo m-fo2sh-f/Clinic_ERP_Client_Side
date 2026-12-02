@@ -196,13 +196,14 @@ export const COLOR_PRESETS = [
  * Locks the hidden iframe body and root to true physical millimeters, zeroing browser margin drift.
  */
 export const getPrintPageStyle = (paperSize = 'A4') => {
-  const isA5 = paperSize === 'A5';
+  const safePaperSize = paperSize === 'A5' ? 'A5' : 'A4';
+  const isA5 = safePaperSize === 'A5';
   const width = isA5 ? '148mm' : '210mm';
   const height = isA5 ? '210mm' : '297mm';
 
   return `
     @page {
-      size: ${paperSize} portrait;
+      size: ${safePaperSize} portrait;
       margin: 0mm !important;
     }
     @media print {

@@ -222,7 +222,7 @@ export default function PaymentModal({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Doctor:</span>
-                  <span className="font-bold">{completedInvoice?.appointment?.doctor?.name || 'Clinic Doctor'}</span>
+                  <span className="font-bold">{completedInvoice?.appointment?.doctor?.name || completedInvoice?.encounter?.doctor?.name || 'Clinic Doctor'}</span>
                 </div>
               </div>
 

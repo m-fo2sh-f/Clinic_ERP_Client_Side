@@ -66,7 +66,7 @@ export const toggleTenantStatusApi = async (tenantId, isActive) => {
 };
 
 /**
- * Impersonate clinic owner and issue temporary 15-minute token
+ * Impersonate clinic owner and issue short-lived single-use session exchange link
  */
 export const impersonateTenantApi = async (tenantId) => {
   const response = await api.post(`/platform/tenants/${tenantId}/impersonate`);

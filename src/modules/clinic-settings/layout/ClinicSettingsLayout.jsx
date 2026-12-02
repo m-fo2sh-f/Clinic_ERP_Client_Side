@@ -72,7 +72,7 @@ export default function ClinicSettingsLayout() {
               <select
                 id="doctor-settings-select"
                 value={selectedDoctorId || ''}
-                onChange={(e) => setSelectedDoctorId(e.target.value ? Number(e.target.value) : null)}
+                onChange={(e) => setSelectedDoctorId(e.target.value ? String(e.target.value) : null)}
                 className="bg-transparent border-none text-xs font-bold text-slate-800 focus:outline-hidden cursor-pointer w-full sm:max-w-[240px] truncate"
               >
                 <option value="">{t('settings:layout.branch_default')}</option>

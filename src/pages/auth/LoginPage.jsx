@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Activity, Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
 import { loginApi } from '../../services/authService';
-import { setAuthToken } from '../../services/api';
 import { useBranchContext } from '../../context/BranchContext';
 import BranchSelectionModal from '../../components/modals/BranchSelectionModal';
 import Button from '../../components/ui/Button';
@@ -12,8 +11,8 @@ import { getRoleDefaultRoute } from '../../utils/roleUtils';
 
 export default function LoginPage() {
   const { t } = useTranslation(['auth', 'common']);
-  const [email, setEmail] = useState('dr.ahmed@clinica.test');
-  const [password, setPassword] = useState('12345678');
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'dr.ahmed@clinica.test' : '');
+  const [password, setPassword] = useState(import.meta.env.DEV ? '12345678' : '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [pendingBranches, setPendingBranches] = useState([]);
@@ -41,9 +40,6 @@ export default function LoginPage() {
 
     try {
       const data = await loginApi(email, password);
-      if (data?.token) {
-        setAuthToken(data.token);
-      }
       const userData = data?.user || null;
       setLoggedInUser(userData);
 
@@ -140,54 +136,56 @@ export default function LoginPage() {
             <span>{t('auth:sign_in_btn')}</span>
           </Button>
 
-          {/* Quick Demo Credentials */}
-          <div className="pt-3 border-t border-slate-100">
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">
-              {t('auth:demo_title')}
-            </p>
-            <div className="grid grid-cols-2 gap-1.5 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('dr.ahmed@clinica.test');
-                  setPassword('12345678');
-                }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
-              >
-                {t('auth:demo_doctor')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('reception.branch1@clinica.test');
-                  setPassword('12345678');
-                }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
-              >
-                {t('auth:demo_receptionist')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('reception.branch2@clinica.test');
-                  setPassword('12345678');
-                }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
-              >
-                📋 {t('auth:demo_receptionist')} (2)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('admin@platform.test');
-                  setPassword('12345678');
-                }}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-200 text-slate-700 hover:text-purple-700 font-semibold transition-colors text-start cursor-pointer"
-              >
-                {t('auth:demo_owner')}
-              </button>
+          {/* Quick Demo Credentials (Development Only — Stripped from Production Builds) */}
+          {import.meta.env.DEV && (
+            <div className="pt-3 border-t border-slate-100">
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 text-center">
+                {t('auth:demo_title')}
+              </p>
+              <div className="grid grid-cols-2 gap-1.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('dr.ahmed@clinica.test');
+                    setPassword('12345678');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
+                >
+                  {t('auth:demo_doctor')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('reception.branch1@clinica.test');
+                    setPassword('12345678');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
+                >
+                  {t('auth:demo_receptionist')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('reception.branch2@clinica.test');
+                    setPassword('12345678');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-clinic-50 hover:border-clinic-200 text-slate-700 hover:text-clinic-700 font-semibold transition-colors text-start cursor-pointer"
+                >
+                  📋 {t('auth:demo_receptionist')} (2)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail('admin@platform.test');
+                    setPassword('12345678');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-purple-50 hover:border-purple-200 text-slate-700 hover:text-purple-700 font-semibold transition-colors text-start cursor-pointer"
+                >
+                  {t('auth:demo_owner')}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </form>
       </div>
 

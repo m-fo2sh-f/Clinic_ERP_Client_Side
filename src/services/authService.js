@@ -1,17 +1,18 @@
-import api from './api';
+import api, { clearTenantSession, csrfCookieURL } from './api';
 
 export const getCsrfCookie = async () => {
-  const hostname = window.location.hostname;
-  const sanctumUrl = hostname && hostname !== 'localhost' && hostname !== '127.0.0.1'
-    ? `http://${hostname}:8000/sanctum/csrf-cookie`
-    : `http://localhost:8000/sanctum/csrf-cookie`;
-
-  return await api.get(sanctumUrl);
+  return await api.get(csrfCookieURL);
 };
 
 export const loginApi = async (email, password) => {
   await getCsrfCookie();
   const response = await api.post('/login', { email, password });
+  return response.data;
+};
+
+export const exchangeImpersonationApi = async (code) => {
+  await getCsrfCookie();
+  const response = await api.post('/impersonation/exchange', { code });
   return response.data;
 };
 
@@ -30,7 +31,7 @@ export const logoutApi = async () => {
       throw err;
     }
   } finally {
-    localStorage.removeItem('active_branch_id');
+    clearTenantSession();
   }
 };
 

@@ -1,11 +1,10 @@
-import api, { getAuthToken } from './api';
+import api from './api';
 
 /**
  * Update user's preferred locale on the server in the background (non-blocking).
  */
-export const updateUserLocaleApi = async (locale) => {
-  const token = getAuthToken();
-  if (!token) return null;
+export const updateUserLocaleApi = async (locale, isAuthenticated = true) => {
+  if (!isAuthenticated) return null;
 
   try {
     const response = await api.patch('/profile/locale', { locale });

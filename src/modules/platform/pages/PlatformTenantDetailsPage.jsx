@@ -129,7 +129,7 @@ export default function PlatformTenantDetailsPage() {
             className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm"
             leftIcon={<ShieldAlert className="h-4 w-4" />}
           >
-            Impersonate Owner (15m)
+            Impersonate Owner (Single-Use)
           </Button>
         </div>
       </div>

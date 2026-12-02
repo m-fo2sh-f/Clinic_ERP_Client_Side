@@ -43,7 +43,7 @@ export default function ImpersonateConfirmModal({ isOpen, onClose, onConfirm, te
             </p>
             You are about to initiate an impersonated session as the owner of clinic{' '}
             <span className="font-mono font-bold text-amber-950">[{tenant.id}]</span>.
-            A temporary session token will be generated, tagged with your IP address, and recorded in the central platform audit trail.
+            A single-use exchange link will be generated, tagged with your IP address, and recorded in the central platform audit trail.
           </div>
         </div>
 
@@ -71,7 +71,7 @@ export default function ImpersonateConfirmModal({ isOpen, onClose, onConfirm, te
               Session Duration:
             </span>
             <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[11px]">
-              15 Minutes (Auto-Expires)
+              2 Minutes (Single-Use Link)
             </span>
           </div>
         </div>

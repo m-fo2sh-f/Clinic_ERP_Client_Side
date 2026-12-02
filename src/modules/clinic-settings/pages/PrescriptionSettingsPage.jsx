@@ -72,7 +72,7 @@ export default function PrescriptionSettingsPage() {
   const printComponentRef = useRef(null);
   const current = draftSettings || DEFAULT_PRESCRIPTION_SETTINGS;
   const effectiveVitalsConfig = liveVitalsConfig || current.vitals_config;
-  const paperSize = current.paper_size || 'A4';
+  const paperSize = current.paper_size === 'A5' ? 'A5' : 'A4';
   const layoutMode = current.layout_mode || LAYOUT_MODES.STANDARD_FLOW;
 
   const isPrintingRef = useRef(false);
