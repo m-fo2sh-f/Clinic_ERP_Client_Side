@@ -100,6 +100,9 @@ api.interceptors.response.use(
           if (window.location.pathname !== '/login') {
             window.location.href = '/login';
           }
+        } else if (data?.error_code === 'BRANCH_ACCESS_DENIED') {
+          localStorage.removeItem(getTenantStorageKey('active_branch_id'));
+          localStorage.removeItem('active_branch_id');
         }
       }
       // 409 Conflict
