@@ -1,4 +1,5 @@
 import api, { clearTenantSession, csrfCookieURL } from './api';
+import { leaveAllEchoChannels } from './echo';
 
 export const getCsrfCookie = async () => {
   return await api.get(csrfCookieURL);
@@ -31,6 +32,7 @@ export const logoutApi = async () => {
       throw err;
     }
   } finally {
+    leaveAllEchoChannels();
     clearTenantSession();
   }
 };

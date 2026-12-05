@@ -8,6 +8,8 @@ const host = import.meta.env.VITE_REVERB_HOST || window.location.hostname;
 const port = Number(import.meta.env.VITE_REVERB_PORT) || 8085;
 const apiPort = import.meta.env.VITE_API_PORT || '8000';
 const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
+const scheme = import.meta.env.VITE_REVERB_SCHEME || (protocol === 'https:' ? 'https' : 'http');
+const useTLS = scheme === 'https';
 const hostname = window.location.hostname;
 
 // dynamic authEndpoint pointing explicitly to Laravel backend
@@ -21,11 +23,11 @@ const echo = new Echo({
     wsHost: host,
     wsPort: port,
     wssPort: port,
-    forceTLS: false,
-    enabledTransports: ['ws'],
+    forceTLS: useTLS,
+    enabledTransports: useTLS ? ['ws', 'wss'] : ['ws'],
     disableStats: true,
     authEndpoint: authEndpoint,
-    authorizer: (channel, options) => {
+    authorizer: (channel, _options) => {
         return {
             authorize: (socketId, callback) => {
                 const payload = {
@@ -33,7 +35,7 @@ const echo = new Echo({
                     channel_name: channel.name
                 };
 
-                // Try /api/v1/broadcasting/auth first (CSRF-exempt and API scoped), fallback to /broadcasting/auth
+                // Try /api/v1/broadcasting/auth first (Sanctum stateful SPA scoped), fallback to /broadcasting/auth
                 api.post('/broadcasting/auth', payload)
                     .then(response => {
                         callback(false, response.data);
@@ -54,5 +56,14 @@ const echo = new Echo({
         };
     }
 });
+
+export const leaveAllEchoChannels = () => {
+    const channels = echo?.connector?.channels;
+    if (!channels) return;
+
+    Object.keys(channels).forEach((channelName) => {
+        echo.leaveChannel(channelName);
+    });
+};
 
 export default echo;
