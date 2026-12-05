@@ -47,7 +47,7 @@ export function useQueueWebSocket(branchId, onPatientCalled, isPublic = false) {
         channelRef.current = channel;
 
         const handleQueueUpdated = () => {
-            safeInvalidate(['liveQueue', 'appointments']);
+            safeInvalidate(['liveQueue', 'appointments', ['encounter', 'active']]);
         };
 
         const handleQueueReordered = () => {
